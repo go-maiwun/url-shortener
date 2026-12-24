@@ -1,0 +1,65 @@
+# Lab 3: Adding a cache
+
+![Architecture for lab 3](architecture.png)
+
+**Go deeper:** [Security notes](SECURITY.md) · [Networking notes](NETWORKING.md)
+
+**The problem from lab 2:** a URL shortener reads far more than it writes, and a few links get most of the visits. The database answers the same question again and again.
+
+**The fix:** keep the answers to recent questions in memory, in front of the database.
+
+## How a request travels
+
+Steps 1 to 5 are the same as in lab 2. Then:
+
+6. The server asks the cache for the link.
+   - **Hit:** the cache has it. The database is not used at all.
+   - **Miss:** the cache does not have it, so the server continues to step 7.
+7. The server reads the link from RDS, then saves it in the cache for next time.
+
+This pattern is called **cache-aside**. New links and click counts always go to the database, which remains the source of truth.
+
+## New service
+
+### Amazon ElastiCache: the cache
+
+- **What it is:** a managed in-memory data store. The app talks to it using the Redis protocol, which ElastiCache's Valkey and Redis OSS engines both support.
+- **Why we use it:** reading from memory is quick, and each hit is one query the database does not have to answer. The database can then serve more users without a bigger, more expensive server.
+- **Remember:**
+  - Links stay in the cache for one hour. This is the **time to live (TTL)**. A longer TTL means more hits, but changes take longer to appear.
+  - Treat a cache as temporary. If it fails, the app reads from the database, so links still work.
+  - It sits in a private subnet. Only the app servers can reach it.
+
+## What to expect in the load test
+
+Watch the **database's CPU**, not only the response time. Finding one link in Postgres is already fast, so the time per request may improve only a little. The big change is how much work the database no longer does.
+
+## Services you already know
+
+| Service | Its job in this lab |
+|---|---|
+| Route 53 and ACM | Your name and its certificate |
+| Elastic Load Balancing | Handles HTTPS and spreads requests across servers |
+| EC2 Auto Scaling | Keeps the servers running. The launch template now includes the cache address |
+| RDS (Multi-AZ) | Stores every link. Now used for cache misses and all writes |
+| VPC, subnets, NAT Gateway | Keep servers, cache and database private, with a way out |
+| Security groups | A new one lets only the app servers reach the cache |
+| ECR | Holds the app image. The image itself does not change |
+| Secrets Manager | Holds the database password |
+| IAM | Gives servers permission to use other AWS services |
+| Systems Manager | Terminal access |
+| CloudWatch | Logs, plus the database and cache measurements you compare in this lab |
+
+## What this design does not solve
+
+- Users far from the region still wait for every request to cross the world.
+- The app servers still send the web page's files, which never change.
+- One shared class key protects link creation. You can't tell who created what, or remove one person's access.
+
+## Check your understanding
+
+1. Why does the app save a link in the cache only after reading it from the database?
+2. What happens to a visitor if the cache fails? What happens to the database?
+3. For which kind of app would a cache like this help very little?
+
+**Next:** [Lab 4](../lab-4/README.md) brings the app closer to its users and adds real sign-in.

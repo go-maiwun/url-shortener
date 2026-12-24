@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>URL shortener</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <h1>URL shortener</h1>
+
+  <form id="create">
+    <label for="url">Long address</label>
+    <input id="url" type="url" required placeholder="https://example.com/a/long/page">
+    <div id="key-row" hidden>
+      <label for="key">Class key</label>
+      <input id="key" type="password" autocomplete="off">
+    </div>
+    <button id="submit" type="submit">Shorten</button>
+    <button id="sign-in" type="button" hidden>Sign in to create links</button>
+    <button id="sign-out" type="button" class="quiet" hidden>Sign out</button>
+  </form>
+  <p id="message" role="status"></p>
+
+  <section id="result" hidden>
+    <h2>Your short link</h2>
+    <p><a id="short" target="_blank" rel="noopener"></a></p>
+    <p>Clicks: <strong id="clicks">0</strong>
+      <button id="refresh" type="button" class="quiet">Refresh count</button></p>
+    <p class="hint">Counts are saved every few seconds, so a new click can take a moment to show.</p>
+
+    <h2>Behind the scenes</h2>
+    <p>Look the link up again to see which server answers and whether the cache was used.</p>
+    <button id="lookup" type="button">Look up link</button>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Server</th><th>Zone</th><th>Cache</th><th>Storage</th><th>Time</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

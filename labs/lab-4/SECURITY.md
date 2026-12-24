@@ -1,0 +1,66 @@
+# Lab 4: Security notes
+
+**In one sentence:** the public edge moves to CloudFront, WAF filters requests there, and people sign in as themselves.
+
+## What improved since lab 3
+
+| Lab 3 | Lab 4 |
+|---|---|
+| The load balancer has a public address | It is private. CloudFront is the only way in |
+| No filtering of web requests | WAF rules and request limits |
+| One shared class key | A Cognito account for each person |
+| App servers send the web page | S3 sends it from a private bucket |
+
+## Layers a request passes
+
+| Layer | Question it answers |
+|---|---|
+| WAF, on CloudFront | Does this request look like an attack, or come too often? |
+| CloudFront | Is it HTTPS? Where should this path go? |
+| Load balancer security group | Did it come through CloudFront? |
+| Load balancer rule on `/api/*` | Is there a valid token? |
+| App | Is the address a real `http` or `https` link? |
+
+No single layer is enough. This approach is called **defence in depth**.
+
+## Settings that matter
+
+| Service | Setting | Why |
+|---|---|---|
+| CloudFront | Redirect HTTP to HTTPS | No unencrypted visits |
+| WAF | AWS managed rule groups, plus a rate-based rule | Common attacks and floods |
+| S3 | Block all public access, and allow only this distribution through **origin access control** | Nobody can go around CloudFront |
+| Cognito | **Turn off self-registration** | Otherwise anyone on the internet can make an account and create links |
+| Cognito app client | No client secret, authorization code flow with PKCE | A web page can't keep a secret. PKCE protects the sign-in without one |
+| Load balancer | Check the token on `/api/*`, including the `client_id` claim | Accept only tokens issued for this app |
+| App | `AUTH_MODE=alb` | The app **trusts** the load balancer, so nothing else may reach port 8000 |
+
+## Security group chain
+
+| Group | Accepts | From |
+|---|---|---|
+| `shortener-alb` | 443 | The security group that CloudFront creates for VPC origins |
+| `shortener-app` | 8000 | `shortener-alb` |
+| `shortener-db` | 5432 | `shortener-app` |
+| `shortener-cache` | 6379 | `shortener-app` |
+
+## How token checking works
+
+Cognito signs each token with a private key that only Cognito has. The load balancer uses the matching **public** key to check the signature, the issuer and the expiry time. A changed or expired token fails.
+
+The load balancer does not ask Cognito whether the user is still allowed. **After sign-out, a token that someone copied still works until it expires.** Keep access tokens short-lived.
+
+## Known gaps
+
+| Gap | What production would do |
+|---|---|
+| Any signed-in person can see click counts for any link | Record who owns each link and check it |
+| The web page keeps the token in browser storage, where a script injected into the page could read it | Add a content security policy, or keep tokens on the server side |
+| Short links can point to harmful sites | Check addresses against a list of known bad sites |
+| CloudFront, WAF and load balancer logs are not kept by default | Turn them on and set alarms |
+
+## Try it
+
+1. Send a request to `/api/links` with no token, then with one letter of a real token changed. Which layer refuses each one?
+2. Try to open the web page's file directly from S3. What happens?
+3. Why is a short link allowed without a token, and what protects that path instead?
