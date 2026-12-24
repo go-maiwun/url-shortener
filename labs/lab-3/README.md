@@ -2,7 +2,7 @@
 
 ![Architecture for lab 3](architecture.png)
 
-**Go deeper:** [Security notes](SECURITY.md) · [Networking notes](NETWORKING.md)
+**Go deeper:** [Security](SECURITY.md) · [Networking](NETWORKING.md) · [Cost](COST.md) · [Well-Architected](WELL-ARCHITECTED.md)
 
 **The problem from lab 2:** a URL shortener reads far more than it writes, and a few links get most of the visits. The database answers the same question again and again.
 

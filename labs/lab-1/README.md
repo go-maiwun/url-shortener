@@ -2,7 +2,7 @@
 
 ![Architecture for lab 1](architecture.png)
 
-**Go deeper:** [Security notes](SECURITY.md) · [Networking notes](NETWORKING.md)
+**Go deeper:** [Security](SECURITY.md) · [Networking](NETWORKING.md) · [Cost](COST.md) · [Well-Architected](WELL-ARCHITECTED.md)
 
 **The goal:** put a working app on the internet in the simplest way that is still safe.
 

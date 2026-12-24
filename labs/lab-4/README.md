@@ -2,7 +2,7 @@
 
 ![Architecture for lab 4](architecture.png)
 
-**Go deeper:** [Security notes](SECURITY.md) · [Networking notes](NETWORKING.md)
+**Go deeper:** [Security](SECURITY.md) · [Networking](NETWORKING.md) · [Cost](COST.md) · [Well-Architected](WELL-ARCHITECTED.md)
 
 **The problems from lab 3:** users far away wait longer, app servers waste time sending files that never change, and everyone shares one class key.
 

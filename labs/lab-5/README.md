@@ -2,7 +2,7 @@
 
 ![Architecture for lab 5](architecture.png)
 
-**Go deeper:** [Security notes](SECURITY.md) · [Networking notes](NETWORKING.md)
+**Go deeper:** [Security](SECURITY.md) · [Networking](NETWORKING.md) · [Cost](COST.md) · [Well-Architected](WELL-ARCHITECTED.md)
 
 **The question from lab 4:** the app does one thing most of the time: it takes a code and finds its address. Is a relational database the right tool for that?
 
