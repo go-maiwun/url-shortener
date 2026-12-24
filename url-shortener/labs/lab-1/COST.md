@@ -1,0 +1,50 @@
+# Lab 1: Cost notes
+
+> List prices for `us-east-1`, checked in December 2026. A month is 730 hours. See the [price list](../PRICES.md) for sources and assumptions.
+
+**In one sentence:** one small server costs about $13 a month, and almost all of that is there whether or not anyone visits.
+
+## The monthly bill if you leave it running
+
+| Item | What | Per hour | Per month |
+|---|---|---|---|
+| EC2 server | 1 × `t3.micro` | $0.0104 | $7.59 |
+| Elastic IP | 1 | $0.005 | $3.65 |
+| EBS disk | 16 GB | monthly charge | $1.28 |
+| Route 53 zone | 1 | monthly charge | $0.50 |
+| **Total** | | **$0.0154** | **about $13** |
+
+The snapshot adds a little: $0.05 per gigabyte a month for the blocks it stores.
+
+Leaving it on costs **about $13 a month**. Running it only for a 3-hour class costs **about $0.05** in hourly charges.
+
+**These are free:** the VPC, Internet Gateway, security group, IAM role, Session Manager and Let's Encrypt certificate. CloudWatch Logs has a free allowance of 5 GB a month, which this lab won't reach.
+
+## What you still pay for when the server is stopped
+
+| Item | Still charged? | Per month |
+|---|---|---|
+| Server | No | $0.00 |
+| Elastic IP | **Yes** | $3.65 |
+| Disk | **Yes** | $1.28 |
+| Hosted zone | **Yes** | $0.50 |
+| **Total** | | **$5.43** |
+
+"Stopped" does not mean "free". This surprises many people.
+
+## What grows with traffic
+
+Very little. Data sent to the internet is free for the first 100 GB a month, and a redirect is less than 1 KB. You pay for the server's **time**, not its visitors. The limit is what one small server can handle.
+
+## How to spend less
+
+- Stop the server when you are not using it.
+- Release the Elastic IP when you no longer need this server.
+- Delete snapshots you no longer need.
+- For a server that runs all year, a Savings Plan or Reserved Instance lowers the hourly price in return for a commitment.
+
+## Questions
+
+1. Which costs more over a month: the server's disk or its address?
+2. The site has no visitors for a week. How much does the bill fall? What does that tell you about this kind of pricing?
+3. What would an hour of downtime cost a business? Compare that with the extra price of lab 2.
