@@ -1,5 +1,6 @@
 #!/bin/bash
-# Labs 2 to 5: paste this into the launch template under Advanced details, User data.
+# Labs 2 to 5 only. Lab 1 has its own, shorter script in the lab guide.
+# Paste this into the launch template under Advanced details, User data.
 # Every new server runs it once, at first startup. Change only the settings block.
 # Anyone who can view the launch template can read this, so never put database passwords here.
 set -euo pipefail

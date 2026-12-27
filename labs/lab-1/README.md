@@ -97,7 +97,7 @@ The lab has three sessions. In **1a** you build the server. In **1b** you run it
 | **Data Lifecycle Manager** | The whole disk, on a schedule | You want routine backups of EC2 servers or disks. **We use this** | It covers EC2 disks and images, not other services |
 | **AWS Backup** | Many services: EBS, RDS, DynamoDB, S3 and more | A company needs one set of rules and reports for everything | More to set up than one server needs |
 | **`pg_dump`** | Only the database, as a file | You want to move the data, restore one table, or change Postgres version | The file starts on the same disk, so copy it somewhere else |
-| **AMI** | The disk, plus the settings needed to launch from it | You want to launch more servers just like this one | Goes out of date as soon as the server changes |
+| **AMI** | The disk, as a template for new servers | You want to launch more servers just like this one | Goes out of date as soon as the server changes |
 
 To make a `pg_dump` file on the server:
 
