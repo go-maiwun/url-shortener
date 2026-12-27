@@ -52,12 +52,13 @@ The app creates its Postgres table when it starts.
 
 ## Deploy to EC2
 
-You build the AWS parts in the console. These scripts do the work on the server, which must run Amazon Linux 2023:
+You build the AWS parts in the console. These scripts do the rest. Unless the table says otherwise, they run on the server, which must be Amazon Linux 2023:
 
 | Script | Used in | What it does |
 |---|---|---|
 | `deploy/lab1-setup.sh` | Lab 1 | Installs Docker, then runs the app, Postgres and Caddy (HTTPS) |
 | `deploy/check.sh` | All labs | Checks DNS, the app, the server and the certificate, and suggests fixes |
+| `deploy/check-network.sh` | Lab 2a, in AWS CloudShell | Checks your VPC, subnets, routes and security groups, and names anything wrong |
 | `deploy/push-image.sh` | Labs 2 to 5 | Builds the image and stores it in Amazon ECR |
 | `deploy/user-data.sh` | Labs 2 to 5 | Goes in the launch template, so new servers set themselves up |
 
