@@ -8,7 +8,7 @@
 
 One EC2 server runs everything: the app, its database, and the program that provides HTTPS. This is cheap and easy to understand. It also means that if the server stops, everything stops.
 
-The lab has three sessions. In **1a** you build the server. In **1b** you run it. In **1c** you bake an image, so you can replace it.
+The lab has four sessions. In **1a** you build the server. In **1b** you run it. In **1c** you bake an image, so you can replace it. In **1d** you lose the whole Region, and recover in another one.
 
 ## How a request travels
 
@@ -150,6 +150,53 @@ Companies rebuild their images on a schedule, with tools such as **EC2 Image Bui
 
 In session 1c you replace the server with one made from your image. The site comes back, but the links do not. **An image brings back the server. Only a backup brings back the data.**
 
+## Disaster recovery: losing everything in one place
+
+Backups in the same Region don't help if the whole Region has a problem. Disaster recovery is the plan for that day.
+
+### Two ideas that are often confused
+
+| | High availability | Disaster recovery |
+|---|---|---|
+| **The question** | Can we keep running when one part fails? | Can we get back after losing everything in one place? |
+| **Protects against** | A failed server or zone | A lost Region, a deleted system, an attack |
+| **Where** | Lab 2 | Session 1d |
+
+Lab 2 is highly available, but it still lives in one Region. **You can have one without the other.**
+
+### What the session does
+
+![Recovering lab 1 in another Region](dr-recovery.png)
+
+You copy an image of the whole server to `us-west-2` **before** the disaster. Then you pretend that `us-east-1` is gone, rebuild from the copy, and measure how long it takes.
+
+This image **does** hold data and secrets, unlike the clean one in session 1c. It is a private backup for getting *this* server back, not a template. Never share it.
+
+### What survives, and what does not
+
+| Belongs to one Region | Global |
+|---|---|
+| Servers, disks, snapshots, AMIs | Route 53 zones and records |
+| Security groups, Elastic IPs, VPCs | IAM users and roles |
+| Alarms, dashboards, logs, backup policies, SNS topics | |
+
+"Global" has a catch. Route 53 and IAM keep **answering** during a problem in `us-east-1`, but the systems that let you **change** them run there. In a real failure of that Region, step 5 might not work. Companies prepare for this by creating both records in advance, with a health check that switches between them.
+
+### Four ways to prepare
+
+![Four disaster recovery strategies compared](dr-strategies.png)
+
+The right one depends on two numbers: how much data you can afford to lose (**RPO**), and how long you can be down (**RTO**). Lab 1 uses the first.
+
+### Every solution here brings a new challenge
+
+| Solution | What it solves | The new challenge |
+|---|---|---|
+| Snapshots | Deleted data, a lost disk | You lose everything since the last one |
+| An AMI | Replacing a server quickly | It goes out of date, and it has no data |
+| A copy in another Region | Losing the whole Region | You pay for two copies, and must keep the second one fresh |
+| Moving to the other Region | The site is back | Both sides now hold links that the other doesn't. Going back is hard |
+
 ## Monitoring: what each part tells you
 
 | | What it is | The question it answers |
@@ -204,6 +251,7 @@ If only the app's container stops, the server is still healthy, so every alarm s
 
 - The server is a **single point of failure**.
 - To handle more visitors, you can only move to a bigger server.
+- Losing the whole Region means rebuilding by hand in another one.
 - A restore is done by hand, and links created since the last snapshot are lost.
 - Software updates and database care are still your job.
 - Nothing checks the app itself, only the server under it.
@@ -217,5 +265,7 @@ If only the app's container stops, the server is still healthy, so every alarm s
 5. Memory use grows a little every day. Which is more useful, a metric or a log, and why?
 6. **Repair or replace?** Our alarms try to repair a sick server. When would it be better to throw it away and start a new one?
 7. A serious bug is fixed in Postgres. What must happen to your image, and to the servers already started from it?
+8. You copy your recovery image to another Region once a week. What is the most data you can lose?
+9. After a disaster, you run in `us-west-2` for two days. What must you do before you go back to `us-east-1`?
 
 **Next:** [Lab 2](../lab-2/README.md) removes the single point of failure.

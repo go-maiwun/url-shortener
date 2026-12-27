@@ -31,7 +31,7 @@ Good basics: no SSH, a role instead of keys, HTTPS, encrypted disk. But everyone
 
 ### Reliability: Weak
 
-One server in one zone holds the app **and** the data. If either is lost, the site is down. Daily snapshots limit the damage, and you have practised a restore. An AMI replaces the server quickly, but not its data. A restore is done by hand, and you can lose up to a day of links.
+One server in one zone holds the app **and** the data. If either is lost, the site is down. Daily snapshots limit the damage, and you have practised a restore. An AMI replaces the server quickly, but not its data. You have practised recovering in another Region, but it is slow and manual. A restore is done by hand, and you can lose up to a day of links.
 
 **Next step:** Separate the data from the server, and run more than one server (lab 2).
 

@@ -50,6 +50,8 @@ Containers find each other by name. Caddy sends requests to `app:8000`, and the 
 
 The CloudWatch agent also goes out, over HTTPS. Nothing in AWS connects in to collect your metrics. The diagram draws a direct line to CloudWatch and Systems Manager, but this traffic really leaves through the Internet Gateway.
 
+**An Elastic IP can't move to another Region.** In session 1d you need a new address, so you must change the A record. The low TTL of 60 seconds now pays off: most visitors follow the new address within a minute or two.
+
 **Alarm actions don't use your network at all.** When an alarm reboots the server, AWS does it from outside, as if someone pressed the button. That is why it works even when the server's own network is broken.
 
 **Moving the Elastic IP is a simple way to switch servers.** In session 1c, you move it to a new server. The DNS record doesn't change, so nobody waits for DNS to catch up. From lab 2, a load balancer does this job for you.

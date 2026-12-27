@@ -11,7 +11,7 @@ VPC: `10.0.0.0/16`
 | Layer | Zone a | Zone b | Zone c | Contains |
 |---|---|---|---|---|
 | Public | `10.0.0.0/24` | `10.0.1.0/24` | `10.0.2.0/24` | Load balancer, NAT Gateway (zone a) |
-| App (private) | `10.0.10.0/24` | `10.0.11.0/24` | `10.0.12.0/24` | EC2 servers |
+| App (private), servers in two zones at a time | `10.0.10.0/24` | `10.0.11.0/24` | `10.0.12.0/24` | EC2 servers |
 | Data (private) | `10.0.20.0/24` | `10.0.21.0/24` | `10.0.22.0/24` | RDS |
 
 AWS reserves five addresses in every subnet, so each `/24` has 251 you can use.

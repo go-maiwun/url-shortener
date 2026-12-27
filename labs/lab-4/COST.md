@@ -2,7 +2,7 @@
 
 > List prices for `us-east-1`, checked in December 2026. A month is 730 hours. See the [price list](../PRICES.md) for sources and assumptions.
 
-**In one sentence:** this is the most expensive design at about $183 a month, and nearly half of that is Aurora waiting for work.
+**In one sentence:** this is the most expensive design at about $175 a month, and half of that is Aurora waiting for work.
 
 ## The monthly bill if you leave it running
 
@@ -10,17 +10,17 @@
 |---|---|---|---|
 | Aurora | Writer and reader, 0.5 ACU each (the minimum while in use) | $0.12 | $87.60 |
 | NAT Gateway | 1, plus its public address | $0.05 | $36.50 |
-| EC2 servers | 3 × `t3.micro` | $0.0312 | $22.78 |
+| EC2 servers | 2 × `t3.micro` | $0.0208 | $15.18 |
 | Load balancer | 1 | $0.0225 | $16.43 |
 | ElastiCache | 1 × `cache.t4g.micro`, Valkey | $0.0128 | $9.34 |
 | WAF | 1 protected resource | $0.01 | $7.30 |
-| EBS disks | 3 × 8 GB | monthly charge | $1.92 |
+| EBS disks | 2 × 8 GB | monthly charge | $1.28 |
 | Route 53 zone | 1 | monthly charge | $0.50 |
 | Secrets Manager | 1 secret | monthly charge | $0.40 |
 | Aurora storage | 1 GB | monthly charge | $0.10 |
-| **Total** | | **$0.2465** | **about $183** |
+| **Total** | | **$0.2361** | **about $175** |
 
-Leaving it on costs **about $183 a month**. Running it only for a 3-hour class costs **about $0.74** in hourly charges.
+Leaving it on costs **about $175 a month**. Running it only for a 3-hour class costs **about $0.71** in hourly charges.
 
 **These cost nothing at our size:**
 

@@ -43,7 +43,7 @@ Visitors connect to a location near them, page files come from there, and the ca
 
 ### Cost optimization: Weak
 
-About $183 a month with no visitors. Nearly half is Aurora, which can't pause while the app stays connected. This is far more than a small URL shortener needs.
+About $175 a month with no visitors. Half of that is Aurora, which can't pause while the app stays connected. This is far more than a small URL shortener needs.
 
 **Next step:** Match the design to the traffic: use RDS, or DynamoDB (lab 5), until Aurora is needed.
 

@@ -2,6 +2,8 @@
 
 ![Architecture for lab 2](architecture.png)
 
+> **Before you start:** new AWS accounts can often run only five vCPUs of standard servers at once, and each `t3.micro` uses two. That is why we run two servers here. Stop your lab 1 server when you are not using it. You can ask for more in **Service Quotas**, which is free but can take a day or more.
+
 **Go deeper:** [Security](SECURITY.md) · [Networking](NETWORKING.md) · [Cost](COST.md) · [Well-Architected](WELL-ARCHITECTED.md)
 
 **The problem from lab 1:** when you stopped the server, the site went down.
@@ -23,19 +25,21 @@
 
 - **What it is:** a managed service that spreads requests across servers. We use an **Application Load Balancer (ALB)**, which understands HTTP.
 - **Why we use it:** visitors need one address, even though the servers behind it come and go.
-- **Remember:** it calls `/healthz` on each server and stops sending requests to any that fail. It also replaces Caddy: it holds the certificate and handles HTTPS.
+- **Remember:** it calls `/healthz` on each server and stops sending requests to any that fail. In lab 1, stopping only the app left every alarm green. This is the fix. It also replaces Caddy: it holds the certificate and handles HTTPS.
 
 ### Amazon EC2 Auto Scaling: the server manager
 
 - **What it is:** a service that keeps the number of servers you ask for running.
 - **Why we use it:** if a server fails, it starts a new one. It can also add servers when traffic grows and remove them when traffic falls.
-- **Remember:** new servers are built from a **launch template**, which includes a startup script. Nobody signs in to set them up, so no server should hold anything you can't afford to lose.
+- **How many:** we keep **two** running, in different zones. If one zone fails, the replacement can start in the third.
+- **Remember:** new servers are built from a **launch template**. It holds everything you chose by hand in lab 1: the image, server type, security group, IAM role and startup script. Nobody signs in to set them up, so no server should hold anything you can't afford to lose.
 
 ### Amazon RDS: the managed database
 
 - **What it is:** a database that AWS runs for you. Ours is Postgres, the same as in lab 1.
 - **Why we use it:** all servers must share the same data, so it can't live on any one of them. RDS also handles backups, updates and failover.
-- **Remember:** with **Multi-AZ**, RDS keeps a standby copy in another zone. Every write is saved in both places. If the primary fails, the standby takes over. You can't read from this standby; it exists for safety, not speed.
+- **Remember:** with **Multi-AZ**, RDS keeps a standby copy in another zone. Every write is saved in both places. If the primary fails, the standby takes over. You can't read from this standby; it exists for safety, not speed. We add it **last**, because some free accounts may not allow it.
+- **Backups:** RDS takes one every day by itself. You choose how many days to keep.
 
 ### Private subnets and the NAT Gateway
 
@@ -59,6 +63,7 @@
 
 - **What it is:** a private registry for Docker images.
 - **Why we use it:** servers now start by themselves, so nobody is there to build the app. You build the image once, and every server downloads the same copy.
+- **Who builds it:** your lab 1 server. It gets its own IAM role, because the servers that visitors reach must never be able to change the image.
 - **Remember:** to update the app, push a new image and then replace the servers.
 
 ## Services you already know
@@ -70,12 +75,21 @@
 | Security groups | One per layer: the database accepts only the app servers, which accept only the load balancer |
 | IAM | The role now also allows downloading the image and reading the secret |
 | Systems Manager | Opens a terminal on servers that have no public address |
-| CloudWatch | Collects the logs of all servers in one place |
+| CloudWatch and SNS | Collect the logs of all servers in one place, and email you about unhealthy servers, errors and the database |
+
+## The new challenges
+
+This design solves lab 1's problem and brings new ones:
+
+- Sharing data means a database that every server depends on.
+- Two servers can run different versions of the app during an update.
+- You can't fix a server by hand any more. The next one won't have your fix.
+- There are many more parts to connect, watch and pay for.
 
 ## What this design does not solve
 
 - Every link opened is a database query. One very popular link can keep the database busy with the same question.
-- All servers are in one region, so users far away wait longer.
+- Everything is in one Region. Users far away wait longer, and losing the Region takes the site down. **High availability is not disaster recovery.**
 - Anyone with the class key can create links.
 
 ## Check your understanding

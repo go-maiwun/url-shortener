@@ -37,8 +37,8 @@ We rate each design as if it were **a small public service**. A different need w
 
 | | Lab 1 | Lab 2 | Lab 3 | Lab 4 | Lab 5 |
 |---|---|---|---|---|---|
-| **Per month, left on** | about $13 | about $117 | about $127 | about $183 | about $85 |
-| **Per 3-hour class** | about $0.05 | about $0.45 | about $0.49 | about $0.74 | about $0.34 |
+| **Per month, left on** | about $13 | about $109 | about $119 | about $175 | about $77 |
+| **Per 3-hour class** | about $0.05 | about $0.42 | about $0.46 | about $0.71 | about $0.31 |
 
 See the [price list](PRICES.md) for the assumptions.
 

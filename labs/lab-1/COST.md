@@ -59,7 +59,13 @@ Bots add to your logs too. On a busy site, you pay to record people who were nev
 - **It costs** when you measure a lot. Past the free allowance, each custom metric is $0.30 a month and each alarm $0.10. Two metrics on 1,000 servers would be about $600 a month.
 - **It saves** when an alarm acts. An alarm that stops an idle server can save more than it will ever cost.
 
+## Disaster recovery costs money every month
+
+A copy in another Region is charged like any snapshot, $0.05 per gigabyte a month, plus a cent or two per gigabyte to move it there. For lab 1 that is cents. For a company with terabytes, it is a real decision, and it buys something that you hope never to use.
+
 ## Things people forget to delete
+
+- **Anything in another Region.** The console shows one Region at a time, so forgotten items in `us-west-2` are easy to miss. Check your bill **by Region**.
 
 - **Old volumes.** After a restore, the old disk stays in your account and is still charged, $1.28 a month here.
 - **AMIs.** An AMI has no price of its own, but you pay for its snapshot, at $0.05 per gigabyte a month. When you deregister the AMI, choose to delete its snapshot too.

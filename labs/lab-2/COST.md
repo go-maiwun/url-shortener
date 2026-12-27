@@ -2,7 +2,7 @@
 
 > List prices for `us-east-1`, checked in December 2026. A month is 730 hours. See the [price list](../PRICES.md) for sources and assumptions.
 
-**In one sentence:** surviving a failed server raises the bill from about $13 to about $117 a month, and the biggest single item is the NAT Gateway, not a server.
+**In one sentence:** surviving a failed server raises the bill from about $13 to about $109 a month, and the biggest single item is the NAT Gateway, not a server.
 
 ## The monthly bill if you leave it running
 
@@ -10,26 +10,28 @@
 |---|---|---|---|
 | NAT Gateway | 1, plus its public address | $0.05 | $36.50 |
 | RDS database | `db.t4g.micro`, Multi-AZ | $0.032 | $23.36 |
-| EC2 servers | 3 × `t3.micro` | $0.0312 | $22.78 |
+| EC2 servers | 2 × `t3.micro` | $0.0208 | $15.18 |
 | Load balancer | 1 | $0.0225 | $16.43 |
 | Load balancer addresses | 3 public addresses, one per zone | $0.015 | $10.95 |
 | RDS storage | 20 GB, Multi-AZ | monthly charge | $4.60 |
-| EBS disks | 3 × 8 GB | monthly charge | $1.92 |
+| EBS disks | 2 × 8 GB | monthly charge | $1.28 |
 | Route 53 zone | 1 | monthly charge | $0.50 |
 | Secrets Manager | 1 secret | monthly charge | $0.40 |
-| **Total** | | **$0.1507** | **about $117** |
+| **Total** | | **$0.1403** | **about $109** |
 
-Leaving it on costs **about $117 a month**. Running it only for a 3-hour class costs **about $0.45** in hourly charges.
+Leaving it on costs **about $109 a month**. Running it only for a 3-hour class costs **about $0.42** in hourly charges.
 
 ECR storage ($0.10 per gigabyte a month) and logs add a few cents at this size. The ACM certificate is free.
+
+Without the standby database, the total is **about $95 a month**. You build the lab that way first, and add the standby last if your account allows it.
 
 ## Look at where the money goes
 
 | Group | Per month | Share |
 |---|---|---|
-| Running the app (servers and disks) | $24.70 | 21% |
-| Networking (load balancer, NAT Gateway, addresses) | $63.87 | 54% |
-| Database | $27.96 | 24% |
+| Running the app (servers and disks) | $16.46 | 15% |
+| Networking (load balancer, NAT Gateway, addresses) | $63.88 | 58% |
+| Database | $27.96 | 26% |
 | Other | $0.90 | 1% |
 
 More than half the bill is **networking**. New engineers often compare only server prices and miss this.
@@ -37,7 +39,7 @@ More than half the bill is **networking**. New engineers often compare only serv
 ## What you get for the money
 
 - **Multi-AZ doubles the database price.** You pay for a standby that does no visible work until the day the primary fails.
-- **Three servers instead of one** means a failure does not stop the site.
+- **Two servers instead of one** means a failure does not stop the site.
 - **One NAT Gateway per zone** would add about $73.00 a month. We accept that risk in the lab.
 
 ## What grows with traffic
@@ -56,8 +58,7 @@ More than half the bill is **networking**. New engineers often compare only serv
 
 ## How to spend less
 
-- Use two servers instead of three when traffic is low.
-- Use a Single-AZ database for practice. This halves its price.
+- Use a Single-AZ database for practice. This halves its price, but the database becomes a single point of failure.
 - Add a free S3 gateway endpoint, so image downloads skip the NAT Gateway's per-gigabyte charge.
 
 ## Questions

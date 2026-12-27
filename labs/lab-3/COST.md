@@ -10,17 +10,17 @@
 |---|---|---|---|
 | NAT Gateway | 1, plus its public address | $0.05 | $36.50 |
 | RDS database | `db.t4g.micro`, Multi-AZ | $0.032 | $23.36 |
-| EC2 servers | 3 × `t3.micro` | $0.0312 | $22.78 |
+| EC2 servers | 2 × `t3.micro` | $0.0208 | $15.18 |
 | Load balancer | 1 | $0.0225 | $16.43 |
 | Load balancer addresses | 3 public addresses, one per zone | $0.015 | $10.95 |
 | ElastiCache | 1 × `cache.t4g.micro`, Valkey | $0.0128 | $9.34 |
 | RDS storage | 20 GB, Multi-AZ | monthly charge | $4.60 |
-| EBS disks | 3 × 8 GB | monthly charge | $1.92 |
+| EBS disks | 2 × 8 GB | monthly charge | $1.28 |
 | Route 53 zone | 1 | monthly charge | $0.50 |
 | Secrets Manager | 1 secret | monthly charge | $0.40 |
-| **Total** | | **$0.1635** | **about $127** |
+| **Total** | | **$0.1531** | **about $119** |
 
-Leaving it on costs **about $127 a month**. Running it only for a 3-hour class costs **about $0.49** in hourly charges.
+Leaving it on costs **about $119 a month**. Running it only for a 3-hour class costs **about $0.46** in hourly charges.
 
 ## Is the cache worth it?
 

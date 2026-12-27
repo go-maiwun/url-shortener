@@ -37,11 +37,15 @@ A snapshot holds everything on the disk: every link, the database password and t
 - Anyone in your account who can create a volume from a snapshot can read all of it.
 - Attackers often go for the backups first. Companies keep a second copy in a separate account for this reason.
 
+## A copy in another Region needs the same protection
+
+The recovery image in session 1d holds everything: links, database password, class key and certificate. It now exists in two Regions, so there are two places to protect and two to clean up. Encryption keys belong to one Region too, so AWS encrypts the copy with a key from the new Region.
+
 ## An image must hold no secrets
 
 A secret in an AMI is copied to every server started from it, and to everyone the AMI is shared with. You also can't change it there. You must make a new image.
 
-- Bake a clean temporary server, never one that has been in use. `deploy/bake.sh` checks for settings, data and access keys.
+- For a template that you will reuse, bake a clean temporary server, never one that has been in use. `deploy/bake.sh` checks for settings, data and access keys.
 - Add secrets when a server **starts**, not when the image is made. In lab 2 they come from Secrets Manager.
 - Never make an AMI public unless you mean to.
 - An old image has old security holes. Rebuild it regularly.

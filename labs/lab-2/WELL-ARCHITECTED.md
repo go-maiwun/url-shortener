@@ -19,9 +19,9 @@ The [AWS Well-Architected Framework](https://docs.aws.amazon.com/wellarchitected
 
 ### Operational excellence: Fair
 
-Failed servers are replaced automatically, and every server starts from the same image. But the network was still built by hand, and nobody is told when something fails.
+Failed servers are replaced automatically, and every server starts from the same image. Alarms email you about unhealthy servers, errors and the database. But the network was still built by hand.
 
-**Next step:** Put the design in CloudFormation or Terraform. Add alarms for unhealthy servers and database storage.
+**Next step:** Put the design in CloudFormation or Terraform.
 
 ### Security: Fair
 
@@ -31,7 +31,7 @@ Much better: private subnets, a chain of security groups, and the password in Se
 
 ### Reliability: Good
 
-A server, or the database primary, can fail and the site recovers by itself. The single NAT Gateway is a weak point, and everything is in one region.
+A server, or the database primary, can fail and the site recovers by itself. This rating needs the standby database. Without it, the database is a single point of failure, and we would rate this **Fair**. The single NAT Gateway is a weak point, and everything is in one Region.
 
 **Next step:** Use one NAT Gateway per zone. Practise a database failover.
 
@@ -43,19 +43,19 @@ You can add servers when traffic grows, but every request still reaches one data
 
 ### Cost optimization: Fair
 
-You pay about $117 a month for safety. That is reasonable for a business and too much for a hobby. Over half is networking, with or without visitors.
+You pay about $109 a month for safety. That is reasonable for a business and too much for a hobby. Over half is networking, with or without visitors.
 
 **Next step:** Lower the number of servers at quiet times. Add an S3 gateway endpoint.
 
 ### Sustainability: Fair
 
-Three servers and a standby database run even when there is no traffic.
+Two servers and a standby database run even when there is no traffic.
 
 **Next step:** Match the number of servers to real demand with a scaling policy.
 
 ## The main trade-off
 
-This design **buys reliability with money**. The bill is about nine times higher than in lab 1, and most visitors will never notice a difference, until the day something fails.
+This design **buys reliability with money**. The bill is about eight times higher than in lab 1, and most visitors will never notice a difference, until the day something fails.
 
 Performance improves only a little here. More servers help only when the servers are the bottleneck.
 

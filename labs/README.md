@@ -6,11 +6,25 @@ The app never changes. Each lab changes what runs around it, to fix a problem yo
 
 | Lab | Problem it solves | New services |
 |---|---|---|
-| [1. One server](lab-1/README.md) | Get a working site online, look after it, and be able to replace it | EC2, EBS, VPC, Route 53, IAM, Systems Manager, CloudWatch, SNS, Data Lifecycle Manager |
+| [1. One server](lab-1/README.md) | Get a working site online, look after it, and recover it | EC2, EBS, VPC, Route 53, IAM, Systems Manager, CloudWatch, SNS, Data Lifecycle Manager |
 | [2. Load balancer and RDS](lab-2/README.md) | One failed server takes everything down | Elastic Load Balancing, Auto Scaling, RDS, NAT Gateway, ACM, Secrets Manager, ECR |
 | [3. Cache](lab-3/README.md) | Popular links overload the database | ElastiCache |
 | [4. CloudFront and Aurora](lab-4/README.md) | Distant users are slow, and there is no real sign-in | CloudFront, WAF, S3, Cognito, Aurora |
 | [5. DynamoDB](lab-5/README.md) | Do we need a relational database at all? | DynamoDB, VPC gateway endpoint |
+
+## Every solution brings a new challenge
+
+No design is simply "better". Each one removes a problem and hands you another. Look for both in every lab.
+
+| Lab | The solution | The new challenge |
+|---|---|---|
+| 1 | One server. Simple and cheap | Everything fails together |
+| 2 | Several servers and a managed database | Shared data, more parts to connect, and a much bigger bill |
+| 3 | A cache in front of the database | Two copies of the data. Which one is right, and what happens when the cache is down? |
+| 4 | Edge locations and a faster database | A problem can hide in many more places, and it costs the most |
+| 5 | A database with no servers to manage | You must know your questions before you design the table |
+
+When someone recommends a solution, ask: **what new problem will it give me, and is that one easier to live with?**
 
 ## More notes for every lab
 
@@ -31,8 +45,8 @@ Each lab also has four shorter pages. Each ends with questions or exercises.
 
 | | Lab 1 | Lab 2 | Lab 3 | Lab 4 | Lab 5 |
 |---|---|---|---|---|---|
-| **Per month, left on** | about $13 | about $117 | about $127 | about $183 | about $85 |
-| **Per 3-hour class** | about $0.05 | about $0.45 | about $0.49 | about $0.74 | about $0.34 |
+| **Per month, left on** | about $13 | about $109 | about $119 | about $175 | about $77 |
+| **Per 3-hour class** | about $0.05 | about $0.42 | about $0.46 | about $0.71 | about $0.31 |
 
 | Pillar | Lab 1 | Lab 2 | Lab 3 | Lab 4 | Lab 5 |
 |---|---|---|---|---|---|

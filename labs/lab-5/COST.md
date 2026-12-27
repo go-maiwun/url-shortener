@@ -2,21 +2,21 @@
 
 > List prices for `us-east-1`, checked in December 2026. A month is 730 hours. See the [price list](../PRICES.md) for sources and assumptions.
 
-**In one sentence:** the database bill drops to almost nothing, so the whole design costs about $85 a month, less than half of lab 4.
+**In one sentence:** the database bill drops to almost nothing, so the whole design costs about $77 a month, less than half of lab 4.
 
 ## The monthly bill if you leave it running
 
 | Item | What | Per hour | Per month |
 |---|---|---|---|
 | NAT Gateway | 1, plus its public address | $0.05 | $36.50 |
-| EC2 servers | 3 × `t3.micro` | $0.0312 | $22.78 |
+| EC2 servers | 2 × `t3.micro` | $0.0208 | $15.18 |
 | Load balancer | 1 | $0.0225 | $16.43 |
 | WAF | 1 protected resource | $0.01 | $7.30 |
-| EBS disks | 3 × 8 GB | monthly charge | $1.92 |
+| EBS disks | 2 × 8 GB | monthly charge | $1.28 |
 | Route 53 zone | 1 | monthly charge | $0.50 |
-| **Total** | | **$0.1137** | **about $85** |
+| **Total** | | **$0.1033** | **about $77** |
 
-Leaving it on costs **about $85 a month**. Running it only for a 3-hour class costs **about $0.34** in hourly charges.
+Leaving it on costs **about $77 a month**. Running it only for a 3-hour class costs **about $0.31** in hourly charges.
 
 DynamoDB does not appear in the table because an idle table costs nothing. The first 25 GB of storage is free, which is enough for tens of millions of links.
 
