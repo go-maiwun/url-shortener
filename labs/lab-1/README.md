@@ -4,9 +4,11 @@
 
 **Go deeper:** [Security](SECURITY.md) · [Networking](NETWORKING.md) · [Cost](COST.md) · [Well-Architected](WELL-ARCHITECTED.md)
 
-**The goal:** put a working app on the internet in the simplest way that is still safe.
+**The goal:** put a working app on the internet in the simplest way that is still safe, then **look after it**: watch it, back it up, and get it back after a mistake.
 
 One EC2 server runs everything: the app, its database, and the program that provides HTTPS. This is cheap and easy to understand. It also means that if the server stops, everything stops.
+
+The lab has three sessions. In **1a** you build the server. In **1b** you run it. In **1c** you bake an image, so you can replace it.
 
 ## How a request travels
 
@@ -28,7 +30,19 @@ One EC2 server runs everything: the app, its database, and the program that prov
 
 - **What it is:** a network disk attached to your server.
 - **Why we use it:** the links must survive when the server stops. Data on EBS stays; data in the server's memory does not.
-- **Remember:** a volume lives in one Availability Zone. A **snapshot** is a backup copy, and you can use it to create a new volume in another zone.
+- **Remember:** a volume lives in one Availability Zone. By default, the server's main volume is deleted when you **terminate** the server.
+
+### Amazon Machine Image (AMI): the template
+
+- **What it is:** a template for starting servers. It holds a snapshot of a disk with everything already installed.
+- **Why we use it:** a new server is ready sooner, because it doesn't download and build everything again.
+- **Remember:** an AMI does not include the instance type, security group or IAM role. You still choose those at launch.
+
+### EBS snapshots and Data Lifecycle Manager: the backups
+
+- **What they are:** a **snapshot** is a copy of a whole disk at one moment. **Data Lifecycle Manager** takes snapshots on a schedule and deletes the old ones.
+- **Why we use them:** they are the only copy of your links outside the server's disk. A schedule remembers when people forget.
+- **Remember:** a snapshot stays when the server is terminated. After the first one, each snapshot stores only what has changed.
 
 ### Amazon VPC: the private network
 
@@ -63,10 +77,121 @@ One EC2 server runs everything: the app, its database, and the program that prov
 - **Why we use it:** it opens a terminal in your browser. We need no SSH key and no open port 22, which attackers scan for constantly.
 - **Remember:** the server connects *out* to Systems Manager. Nothing connects in.
 
-### Amazon CloudWatch: the logs
+### Amazon CloudWatch: logs, metrics and alarms
 
-- **What it is:** AWS's service for logs, measurements and alarms.
-- **Why we use it:** logs stored only on the server disappear with it. In CloudWatch, you can read them even when the server is gone.
+- **What it is:** AWS's service for watching your systems.
+- **Why we use it:** it tells you about problems before your users do, and it keeps the evidence even when the server is gone.
+- **Remember:** EC2 reports CPU and health by itself. Memory and disk space need the **CloudWatch agent**, a small program on the server.
+
+### Amazon SNS: the messenger
+
+- **What it is:** a service that sends messages to people or programs that have subscribed to a **topic**.
+- **Why we use it:** an alarm can't send email by itself. It tells a topic, and the topic emails everyone subscribed.
+- **Remember:** nobody receives anything until they confirm the subscription in their email.
+
+## Backups: the options, and when to use each
+
+| Option | What it copies | Use it when | Watch out for |
+|---|---|---|---|
+| **Snapshot by hand** | The whole disk, at one moment | You are about to do something risky, such as an update | It only happens if you remember |
+| **Data Lifecycle Manager** | The whole disk, on a schedule | You want routine backups of EC2 servers or disks. **We use this** | It covers EC2 disks and images, not other services |
+| **AWS Backup** | Many services: EBS, RDS, DynamoDB, S3 and more | A company needs one set of rules and reports for everything | More to set up than one server needs |
+| **`pg_dump`** | Only the database, as a file | You want to move the data, restore one table, or change Postgres version | The file starts on the same disk, so copy it somewhere else |
+| **AMI** | The disk, plus the settings needed to launch from it | You want to launch more servers just like this one | Goes out of date as soon as the server changes |
+
+To make a `pg_dump` file on the server:
+
+```bash
+sudo docker exec postgres pg_dump -U shortener shortener > ~/links.sql
+```
+
+### Two ways to restore a snapshot
+
+| Way | Use it when |
+|---|---|
+| **Replace the root volume** | The server still exists. It keeps its ID, address and alarms. **We use this** |
+| **Create a new volume or server from the snapshot** | The server is gone, you need another Availability Zone, or you want to look inside a backup without touching the live server |
+
+### Three questions to ask about any backup
+
+1. **How much can we lose?** With daily snapshots, up to a day of links. This is the **recovery point objective (RPO)**.
+2. **How long can we be down?** Here, as long as it takes to notice, decide and restore. This is the **recovery time objective (RTO)**.
+3. **Have we ever restored it?** Until you have, you don't know that it works.
+
+A snapshot of a running server looks like the disk after a sudden power cut. Postgres is built to recover from that, so it works well here. Other programs may need to be stopped first.
+
+## Images: baking an AMI
+
+You have already used an AMI. Amazon Linux 2023 is one that AWS made. **Baking** means making your own.
+
+| | Snapshot | AMI |
+|---|---|---|
+| **What it's for** | Getting **data** back | Starting new **servers** |
+| **Contains** | One disk | A snapshot of the disk, plus the details needed to start from it |
+| **Should hold your links?** | Yes, that is the point | No. A good image has no data and no secrets |
+
+### Bake a clean server, not the running one
+
+It is tempting to make an image of the server that already works. Every server started from it would then have the same links, database password, class key and certificate.
+
+Instead, start a **temporary** server, install only the software, make the image, and terminate the server. `deploy/bake.sh` does the installing. It stops if it finds secrets or data.
+
+### Bake it, or install it at startup?
+
+| Way | Good | Bad |
+|---|---|---|
+| **Install at startup** (user data, session 1a) | Always gets current software. Nothing to store | Slow to start, and fails if a download fails |
+| **Bake an AMI** (session 1c) | Starts sooner, and every server is the same | Goes out of date. Every change needs a new image |
+| **A mix** (lab 2) | A standard AMI runs a container image from ECR. A new app version needs no new AMI | One more service to run |
+
+Companies rebuild their images on a schedule, with tools such as **EC2 Image Builder** or **Packer**. New servers then start with current security updates.
+
+### What an image can't do
+
+In session 1c you replace the server with one made from your image. The site comes back, but the links do not. **An image brings back the server. Only a backup brings back the data.**
+
+## Monitoring: what each part tells you
+
+| | What it is | The question it answers |
+|---|---|---|
+| **Metric** | A number, measured again and again | How much memory is in use? |
+| **Log** | A line of text about one event | What did this visitor ask for? |
+| **Alarm** | A rule about a metric | Should somebody, or something, act now? |
+
+A **dashboard** shows metrics side by side, so you can see what happened at the same time.
+
+### The alarms in this lab
+
+| Alarm | Watches | What it catches | What it does |
+|---|---|---|---|
+| `shortener-down` | `StatusCheckFailed` | The server is broken or stopped | Emails you |
+| `shortener-cpu` | `CPUUtilization` above 80% for 10 minutes | Too much work, or a stuck program | Emails you |
+| `shortener-memory` | `mem_used_percent` above 85% for 10 minutes | Linux may soon start closing programs | Emails you |
+| `shortener-disk` | `disk_used_percent` above 80% for 10 minutes | Postgres stops working when the disk is full | Emails you |
+| `shortener-reboot` | `StatusCheckFailed_Instance` for 3 minutes | The operating system is stuck | **Reboots** the server and emails you |
+| `shortener-idle` | `CPUUtilization` below 10% for an hour | A server that nobody is using | **Stops** the server. For practice only: delete it afterwards |
+
+### What an alarm can do to a server
+
+| Action | Use it when |
+|---|---|
+| **Reboot** | The operating system is stuck, but AWS's hardware is fine |
+| **Recover** | AWS's hardware has failed. The server moves to other hardware with the same ID, address and disk. AWS already does this by default for many server types, including ours |
+| **Stop** | A server is idle and costing money |
+| **Terminate** | The server is temporary and holds nothing you need |
+
+There is no **start** action. Starting a server needs something else, such as a schedule or an Auto Scaling group.
+
+### No data can mean two things
+
+A stopped server sends no measurements, so you must tell each alarm what silence means:
+
+- **An alarm that tells you** the server is down should treat missing data as **bad**.
+- **An alarm that acts** on the server should treat missing data as **missing**. Otherwise it could act on a server that you stopped on purpose.
+
+### What these alarms can't see
+
+If only the app's container stops, the server is still healthy, so every alarm stays green while visitors see an error. Lab 2 fixes this with a load balancer that checks the app itself.
 
 ## Tools that are not AWS services
 
@@ -79,12 +204,18 @@ One EC2 server runs everything: the app, its database, and the program that prov
 
 - The server is a **single point of failure**.
 - To handle more visitors, you can only move to a bigger server.
-- Backups, updates and database care are all manual.
+- A restore is done by hand, and links created since the last snapshot are lost.
+- Software updates and database care are still your job.
+- Nothing checks the app itself, only the server under it.
 
 ## Check your understanding
 
 1. Why does the security group have no rule for Postgres, even though the app uses it?
 2. What is the difference between what Route 53 does and what Let's Encrypt does?
 3. If you terminated this server and lost its volume, what would you need to rebuild the site?
+4. You take a snapshot every night at 2:00. At 1:00 the next night, someone deletes all the links by mistake. What can you get back?
+5. Memory use grows a little every day. Which is more useful, a metric or a log, and why?
+6. **Repair or replace?** Our alarms try to repair a sick server. When would it be better to throw it away and start a new one?
+7. A serious bug is fixed in Postgres. What must happen to your image, and to the servers already started from it?
 
 **Next:** [Lab 2](../lab-2/README.md) removes the single point of failure.

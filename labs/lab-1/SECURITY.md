@@ -15,6 +15,7 @@
 | Database | Postgres has no published port. Only containers on the same Docker network reach it | Direct database attacks |
 | Database password | Generated on the server and readable only by root | Shared or guessable passwords |
 | App | Runs as an ordinary user inside its container | Limits the damage if the app is broken into |
+| Backups | Snapshots of an encrypted disk are encrypted too, and private to your account | Someone copying your data from a backup |
 | Creating links | Class key, checked by the app | Strangers using your site for phishing links |
 
 ## Permissions the server has
@@ -22,9 +23,32 @@
 | Policy | Allows |
 |---|---|
 | `AmazonSSMManagedInstanceCore` | Session Manager and other Systems Manager features |
-| `CloudWatchAgentServerPolicy` | Creating log groups and streams, and writing logs |
+| `CloudWatchAgentServerPolicy` | Creating log groups and streams, writing logs, and sending metrics |
 
 These AWS-managed policies are convenient, but broader than we need. A production role would name the exact log group.
+
+Data Lifecycle Manager has its own role, so your server needs no permission to make or delete backups. That matters: someone who breaks into the server can't use its role to delete your snapshots.
+
+## A backup is a copy of your secrets
+
+A snapshot holds everything on the disk: every link, the database password and the class key. Protect it like the server itself.
+
+- Never make a snapshot public. People search public snapshots for passwords.
+- Anyone in your account who can create a volume from a snapshot can read all of it.
+- Attackers often go for the backups first. Companies keep a second copy in a separate account for this reason.
+
+## An image must hold no secrets
+
+A secret in an AMI is copied to every server started from it, and to everyone the AMI is shared with. You also can't change it there. You must make a new image.
+
+- Bake a clean temporary server, never one that has been in use. `deploy/bake.sh` checks for settings, data and access keys.
+- Add secrets when a server **starts**, not when the image is made. In lab 2 they come from Secrets Manager.
+- Never make an AMI public unless you mean to.
+- An old image has old security holes. Rebuild it regularly.
+
+## Monitoring is a security tool too
+
+A sudden rise in CPU with no more visitors can mean that someone is running their own program on your server. Alarms can also cause harm: anyone who can edit an alarm can make it stop or terminate the server.
 
 ## Who did what
 
@@ -63,4 +87,5 @@ You will look at your own visitors in the exercise "Who's visiting your server?"
 
 1. On the server, run `aws sts get-caller-identity`. Which identity is it using, and where did the credentials come from?
 2. Run `sudo ss -tln`. SSH is probably listening on port 22. Why can't anyone on the internet reach it?
-3. In CloudTrail's event history, find the `StartSession` event you created.
+3. In EC2, open your snapshot and find **Encryption**. Then look at its permissions. Who can use it?
+4. In CloudTrail's event history, find the `StartSession` event you created.

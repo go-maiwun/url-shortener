@@ -23,6 +23,9 @@ Every cost page uses these prices. They are list prices for US East (N. Virginia
 | Secrets Manager | $0.40 per secret a month | [Secrets Manager](https://aws.amazon.com/secrets-manager/pricing/) |
 | ECR private storage | $0.10 per GB a month | [ECR](https://aws.amazon.com/ecr/pricing/) |
 | CloudWatch Logs | $0.50 per GB collected, first 5 GB a month free, plus $0.03 per GB a month stored | [CloudWatch](https://aws.amazon.com/cloudwatch/pricing/) |
+| CloudWatch metrics and alarms | First 10 custom metrics, 10 alarms and 3 dashboards free. Then $0.30 per metric and $0.10 per alarm a month | [CloudWatch](https://aws.amazon.com/cloudwatch/pricing/) |
+| SNS email | First 1,000 a month free, then $2 per 100,000 | [SNS](https://aws.amazon.com/sns/pricing/) |
+| Data Lifecycle Manager | Free. You pay for the snapshots | [EBS](https://aws.amazon.com/ebs/pricing/) |
 | S3 Standard | $0.023 per GB a month | [S3](https://aws.amazon.com/s3/pricing/) |
 
 ## Assumptions

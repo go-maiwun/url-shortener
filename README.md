@@ -57,6 +57,8 @@ You build the AWS parts in the console. These scripts do the rest. Unless the ta
 | Script | Used in | What it does |
 |---|---|---|
 | `deploy/lab1-setup.sh` | Lab 1 | Installs Docker, then runs the app, Postgres and Caddy (HTTPS) |
+| `deploy/setup-monitoring.sh` | Lab 1 | Installs the CloudWatch agent, which reports memory and disk space |
+| `deploy/bake.sh` | Lab 1, on a temporary server | Prepares a clean server to make an AMI from, and refuses one that holds secrets |
 | `deploy/check.sh` | All labs | Checks DNS, the app, the server and the certificate, and suggests fixes |
 | `deploy/check-network.sh` | Lab 2a, in AWS CloudShell | Checks your VPC, subnets, routes and security groups, and names anything wrong |
 | `deploy/push-image.sh` | Labs 2 to 5 | Builds the image and stores it in Amazon ECR |
@@ -69,6 +71,12 @@ sudo ./deploy/lab1-setup.sh maria.example.com CLASS-KEY
 ```
 
 You can run it again at any time. Links and the database password are kept.
+
+[Lab 1](labs/lab-1/README.md#backups-the-options-and-when-to-use-each) also explains how to back up, restore and monitor the server.
+
+## Read the code
+
+Start with `app/main.py`. It lists every address the app answers and what happens when someone opens a link. `app/__init__.py` says what each of the other files does. Notes in the code explain why things are done the way they are.
 
 ## Settings for each lab
 

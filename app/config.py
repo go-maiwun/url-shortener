@@ -1,30 +1,42 @@
-"""All settings come from environment variables, so one app fits all five labs."""
+"""All settings, read from environment variables.
+
+This file is why one app can run in all five labs. The code stays the same, and each lab
+sets different variables. On EC2 they come from /etc/shortener/app.env, which Docker passes
+to the container when it starts.
+
+Keeping settings out of the code also keeps passwords out of GitHub.
+"""
 import os
 
 
 def _env(name, default=""):
+    """Read one setting. Use the default if it is not set."""
     return os.environ.get(name, default).strip()
 
 
+# The public address of the site, used to build short links.
 BASE_URL = _env("BASE_URL").rstrip("/")            # e.g. https://maria.example.com
 AWS_REGION = _env("AWS_REGION", "us-east-1")
 
-# Storage: "postgres" (labs 1 to 4) or "dynamodb" (lab 5)
+# ---- Where links are saved: "postgres" (labs 1 to 4) or "dynamodb" (lab 5) ----
 STORAGE = _env("STORAGE", "postgres")
-DB_HOST = _env("DB_HOST", "localhost")
+DB_HOST = _env("DB_HOST", "localhost")             # a container, RDS or Aurora
 DB_PORT = int(_env("DB_PORT", "5432"))
 DB_NAME = _env("DB_NAME", "shortener")
 DB_USER = _env("DB_USER", "shortener")
+# The database password comes from ONE of these two:
 DB_PASSWORD = _env("DB_PASSWORD")                  # lab 1 only
 DB_SECRET_ID = _env("DB_SECRET_ID")                # Secrets Manager, labs 2 to 4
+# How many database connections each copy of the app may keep open. With 2 copies on each
+# of 3 servers, 5 means up to 30 connections in total. Small databases allow about 80.
 DB_POOL_SIZE = int(_env("DB_POOL_SIZE", "5"))      # per worker process
 TABLE_NAME = _env("TABLE_NAME", "links")           # DynamoDB, lab 5
 
-# Cache: leave empty to run without one
+# ---- Cache: leave empty to run without one ----
 CACHE_URL = _env("CACHE_URL")                      # e.g. rediss://my-cache:6379
-CACHE_TTL = int(_env("CACHE_TTL", "3600"))         # seconds
+CACHE_TTL = int(_env("CACHE_TTL", "3600"))         # seconds a link stays in the cache
 
-# Who may call /api/*:
+# ---- Who may call /api/* ----
 #   key     - callers send the shared class key (labs 1 to 3)
 #   alb     - the load balancer has already checked the Cognito token (labs 4 and 5)
 #   cognito - the app checks the Cognito token itself (fallback for labs 4 and 5)
@@ -33,6 +45,7 @@ CLASS_KEY = _env("CLASS_KEY")
 COGNITO_ISSUER = _env("COGNITO_ISSUER").rstrip("/")
 COGNITO_CLIENT_ID = _env("COGNITO_CLIENT_ID")
 
+# How often clicks are saved. A longer time means fewer writes, but more lost in a crash.
 CLICK_FLUSH_SECONDS = float(_env("CLICK_FLUSH_SECONDS", "5"))
 
 

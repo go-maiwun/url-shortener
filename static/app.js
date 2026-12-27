@@ -1,12 +1,17 @@
+// The web page's behaviour. It runs in the visitor's browser, not on the server, and it talks
+// to the app through the same addresses that anyone could call (see app/main.py).
+//
 // The page works the same from the server (labs 1 to 3) and from S3 (labs 4 and 5).
 // Only config.json changes: "auth" is "key" or "cognito".
 const $ = (id) => document.getElementById(id);
 const pageUrl = location.origin + location.pathname;
 let config, code;
 
+// The sign-in token is kept only in this browser tab, and is gone when the tab closes.
 const token = () => sessionStorage.getItem("token");
 const say = (text = "") => { $("message").textContent = text; };
 
+// Call an /api/ address. Adds the class key or sign-in token, and turns errors into plain words.
 async function api(path, options = {}) {
   const headers = { "Content-Type": "application/json" };
   if (config.auth === "key") headers["X-Class-Key"] = $("key").value;
@@ -25,6 +30,7 @@ async function api(path, options = {}) {
   return body;
 }
 
+// Run something when a button is clicked. The button is off meanwhile, so nobody clicks twice.
 async function run(button, task) {
   say();
   button.disabled = true;
@@ -33,6 +39,11 @@ async function run(button, task) {
 }
 
 // ---- Cognito sign-in (authorization code flow with PKCE) ----
+// The password is typed on Cognito's page and never reaches this one. In short:
+//   1. signIn        make a secret (the "verifier"), then go to Cognito with a scrambled copy
+//   2. Cognito       checks the password and sends the visitor back with a one-time code
+//   3. finishSignIn  trade the code AND the original secret for a token
+// A stolen code is useless without the secret. That is what PKCE adds.
 const base64url = (bytes) => btoa(String.fromCharCode(...new Uint8Array(bytes)))
   .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 
@@ -49,9 +60,11 @@ async function signIn() {
 }
 
 async function finishSignIn() {
+  // Only do something if Cognito has just sent us back here.
   const query = new URLSearchParams(location.search);
   if (!query.has("code") && !query.has("error")) return;
   history.replaceState(null, "", location.pathname);
+  // "state" proves that this reply belongs to a sign-in that this tab started.
   const state = sessionStorage.getItem("state"), verifier = sessionStorage.getItem("verifier");
   sessionStorage.removeItem("state");
   sessionStorage.removeItem("verifier");
@@ -76,6 +89,7 @@ function signOut() {
   }));
 }
 
+// Show the class key box, the sign-in button or the sign-out button, whichever fits.
 function showSignIn() {
   const cognito = config.auth === "cognito", signedIn = Boolean(token());
   $("key-row").hidden = cognito;
@@ -90,6 +104,7 @@ async function refreshClicks() {
   $("clicks").textContent = (await api(`/api/links/${code}/stats`)).clicks;
 }
 
+// Ask how a link is served (the "+" address), time it, and add a row to the table.
 async function lookUp() {
   const started = performance.now();
   const reply = await fetch(`/${code}+`);
@@ -104,6 +119,7 @@ async function lookUp() {
   while ($("rows").rows.length > 8) $("rows").lastChild.remove();
 }
 
+// Connect the buttons to the functions above.
 $("create").addEventListener("submit", (event) => {
   event.preventDefault();
   run($("submit"), async () => {
@@ -122,6 +138,7 @@ $("lookup").addEventListener("click", () => run($("lookup"), lookUp));
 $("sign-in").addEventListener("click", () => run($("sign-in"), signIn));
 $("sign-out").addEventListener("click", signOut);
 
+// Start here when the page loads: read the settings, finish any sign-in, show the right form.
 (async () => {
   try {
     config = await (await fetch("config.json", { cache: "no-store" })).json();

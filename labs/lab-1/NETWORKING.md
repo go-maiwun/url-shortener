@@ -27,7 +27,7 @@ The second route is what makes a subnet **public**. A server also needs a public
 |---|---|---|---|
 | In | 80 | `0.0.0.0/0` | Certificate check, and redirect to HTTPS |
 | In | 443 | `0.0.0.0/0` | The app |
-| Out | All | `0.0.0.0/0` | Software, logs and Systems Manager |
+| Out | All | `0.0.0.0/0` | Software, logs, metrics and Systems Manager |
 
 Security groups are **stateful**: a reply to allowed traffic is allowed automatically. Network ACLs, which work on whole subnets, are **stateless**. We leave the default network ACL in place, which allows everything.
 
@@ -48,10 +48,19 @@ Containers find each other by name. Caddy sends requests to `app:8000`, and the 
 - **Coming in:** browser → Internet Gateway → Elastic IP → Caddy → app.
 - **Going out:** the server starts its own connections to GitHub, Docker Hub, CloudWatch and Systems Manager. No inbound rule is needed for these.
 
+The CloudWatch agent also goes out, over HTTPS. Nothing in AWS connects in to collect your metrics. The diagram draws a direct line to CloudWatch and Systems Manager, but this traffic really leaves through the Internet Gateway.
+
+**Alarm actions don't use your network at all.** When an alarm reboots the server, AWS does it from outside, as if someone pressed the button. That is why it works even when the server's own network is broken.
+
+**Moving the Elastic IP is a simple way to switch servers.** In session 1c, you move it to a new server. The DNS record doesn't change, so nobody waits for DNS to catch up. From lab 2, a load balancer does this job for you.
+
+Snapshots don't use your network either. They are copied inside AWS.
+
 The server only knows its private address. The Internet Gateway translates between the private address and the Elastic IP.
 
 ## Limits of this design
 
+- The alarms watch the server from inside AWS. They would not notice a wrong DNS record or a closed port, because the server itself would look healthy.
 - One server in one zone. If the zone has a problem, the site is down.
 - Anyone can find the server's own address, because DNS points straight to it.
 - Visitors far from the region wait for every request to make the full trip.

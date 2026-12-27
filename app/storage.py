@@ -1,6 +1,18 @@
-"""Two interchangeable stores: Postgres (local, RDS or Aurora) and DynamoDB.
+"""Saves and finds links. This is the only file that knows which database is used.
 
-Both offer the same methods: create, get_url, get_stats, add_clicks, close.
+There are two stores, and the STORAGE setting picks one:
+
+    PostgresStore   labs 1 to 4: a container, then RDS, then Aurora. All three speak
+                    Postgres, so the same code works and only DB_HOST changes.
+    DynamoStore     lab 5: DynamoDB
+
+Both have the same methods, so the rest of the app can't tell them apart:
+
+    create      save a new link
+    get_url     find where a link goes (by far the most common request)
+    get_stats   find a link's clicks and creation date
+    add_clicks  add a batch of clicks
+    close       disconnect
 """
 import asyncio
 import json
@@ -15,6 +27,10 @@ from . import config
 
 
 class PostgresStore:
+    """A relational database: one table, with one row for each link."""
+
+    # The app creates its own table the first time it starts.
+    # PRIMARY KEY does two jobs: no two links can share a code, and finding one is fast.
     SCHEMA = """
         CREATE TABLE IF NOT EXISTS links (
             code       text PRIMARY KEY,
@@ -25,13 +41,16 @@ class PostgresStore:
 
     @classmethod
     async def open(cls):
+        """Connect to the database and make sure the table exists."""
         self = cls()
         self._secret, self._secret_time = None, 0.0
+        # A pool keeps a few connections open and shares them between requests.
+        # Opening a new connection for every visitor would be much slower.
         self.pool = await asyncpg.create_pool(
             host=config.DB_HOST, port=config.DB_PORT, database=config.DB_NAME,
             user=config.DB_USER, password=self._password,
             min_size=1, max_size=config.DB_POOL_SIZE,
-            timeout=5, command_timeout=5,
+            timeout=5, command_timeout=5,          # seconds, so a stuck database can't hang us
         )
         async with self.pool.acquire() as db, db.transaction():
             # The lock stops several instances creating the table at the same moment.
@@ -40,9 +59,13 @@ class PostgresStore:
         return self
 
     async def _password(self):
-        """Called for every new connection, so a rotated password is picked up."""
+        """Called for every new connection, so a rotated password is picked up.
+
+        No AWS key appears here. The library finds the server's IAM role by itself.
+        """
         if not config.DB_SECRET_ID:
-            return config.DB_PASSWORD
+            return config.DB_PASSWORD              # lab 1: straight from the settings
+        # Labs 2 to 4: ask Secrets Manager, but remember the answer for a minute.
         if self._secret is None or time.monotonic() - self._secret_time > 60:
             async with get_session().create_client(
                 "secretsmanager", region_name=config.AWS_REGION
@@ -53,22 +76,29 @@ class PostgresStore:
         return self._secret
 
     async def create(self, code, url):
-        """Return False if the code is already taken."""
+        """Save a new link. Return False if the code is already taken."""
+        # $1 and $2 are filled in by the database driver, never pasted into the text.
+        # That is what stops SQL injection.
         result = await self.pool.execute(
             "INSERT INTO links (code, url) VALUES ($1, $2) ON CONFLICT DO NOTHING", code, url)
         return result == "INSERT 0 1"
 
     async def get_url(self, code):
+        """Find where a link goes. Return None if it does not exist."""
         return await self.pool.fetchval("SELECT url FROM links WHERE code = $1", code)
 
     async def get_stats(self, code):
+        """Find a link's details. Return None if it does not exist."""
         row = await self.pool.fetchrow(
             "SELECT url, clicks, created_at FROM links WHERE code = $1", code)
         return row and {"url": row["url"], "clicks": row["clicks"],
                         "created_at": row["created_at"].isoformat()}
 
     async def add_clicks(self, counts):
-        """Add many counts in one statement. Return the counts that were not saved."""
+        """Add many counts in one statement. Return the counts that were not saved.
+
+        counts looks like {"aB3xY9z": 12, "k2Lm8Qw": 3}.
+        """
         # Sorting makes every instance lock rows in the same order, which avoids deadlocks.
         codes = sorted(counts)
         await self.pool.execute(
@@ -78,28 +108,37 @@ class PostgresStore:
                UPDATE links SET clicks = links.clicks + new.clicks
                FROM new JOIN locked USING (code) WHERE links.code = new.code""",
             codes, [counts[c] for c in codes])
-        return {}
+        return {}                                  # one statement: either all saved, or an error
 
     async def close(self):
         await self.pool.close()
 
 
 class DynamoStore:
-    """Expects a table whose partition key is a string named "code"."""
+    """A key-value database: give it a code, and it returns the item stored under it.
+
+    Expects a table whose partition key is a string named "code". There is no password.
+    Every request is signed with the server's IAM role.
+
+    DynamoDB labels each value with its type: {"S": "text"} or {"N": "123"} for a number.
+    """
 
     @classmethod
     async def open(cls):
+        """Prepare the connection. Unlike Postgres, the table must already exist."""
         self = cls()
         self._context = get_session().create_client("dynamodb", region_name=config.AWS_REGION)
         self.db = await self._context.__aenter__()
         return self
 
     async def create(self, code, url):
+        """Save a new link. Return False if the code is already taken."""
         try:
             await self.db.put_item(
                 TableName=config.TABLE_NAME,
                 Item={"code": {"S": code}, "url": {"S": url}, "clicks": {"N": "0"},
                       "created_at": {"S": datetime.now(timezone.utc).isoformat()}},
+                # Without this condition, DynamoDB would silently replace an existing link.
                 ConditionExpression="attribute_not_exists(code)")
             return True
         except ClientError as error:
@@ -108,6 +147,7 @@ class DynamoStore:
             raise
 
     async def _get(self, code):
+        """Fetch one item. Return None if it does not exist."""
         # The first read is cheaper but may miss a link created a moment ago.
         # Only then is it worth paying for a second, strongly consistent read.
         for consistent in (False, True):
@@ -134,6 +174,7 @@ class DynamoStore:
                 try:
                     await self.db.update_item(
                         TableName=config.TABLE_NAME, Key={"code": {"S": code}},
+                        # DynamoDB does the adding, so two servers can't undo each other.
                         UpdateExpression="ADD clicks :n",
                         ConditionExpression="attribute_exists(code)",
                         ExpressionAttributeValues={":n": {"N": str(clicks)}})
@@ -152,4 +193,5 @@ class DynamoStore:
 
 
 async def open_store():
+    """Open whichever store the settings ask for."""
     return await (PostgresStore if config.STORAGE == "postgres" else DynamoStore).open()

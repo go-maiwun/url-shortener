@@ -8,7 +8,7 @@ The [AWS Well-Architected Framework](https://docs.aws.amazon.com/wellarchitected
 
 | Pillar | Rating |
 |---|---|
-| Operational excellence | **Weak** |
+| Operational excellence | **Fair** |
 | Security | **Fair** |
 | Reliability | **Weak** |
 | Performance efficiency | **Weak** |
@@ -17,11 +17,11 @@ The [AWS Well-Architected Framework](https://docs.aws.amazon.com/wellarchitected
 
 ## Why, and what to do next
 
-### Operational excellence: Weak
+### Operational excellence: Fair
 
-The server is built by hand, and there are no alarms. Logs do go to CloudWatch, and the setup script can be repeated.
+Logs, metrics and alarms tell you when something is wrong, and one alarm can reboot a stuck server. The setup script can be repeated, and an AMI makes new servers identical. But the AWS parts are built by hand, and nothing notices if only the app fails.
 
-**Next step:** Add an alarm on the health check. Describe the setup in CloudFormation or Terraform.
+**Next step:** Check the app itself, not only the server (lab 2). Describe the setup in CloudFormation or Terraform.
 
 ### Security: Fair
 
@@ -31,7 +31,7 @@ Good basics: no SSH, a role instead of keys, HTTPS, encrypted disk. But everyone
 
 ### Reliability: Weak
 
-One server in one zone holds the app **and** the data. If either is lost, the site is down. Recovery means restoring a snapshot by hand.
+One server in one zone holds the app **and** the data. If either is lost, the site is down. Daily snapshots limit the damage, and you have practised a restore. An AMI replaces the server quickly, but not its data. A restore is done by hand, and you can lose up to a day of links.
 
 **Next step:** Separate the data from the server, and run more than one server (lab 2).
 

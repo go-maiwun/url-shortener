@@ -1,4 +1,8 @@
-"""Creates the DynamoDB table on your computer. In AWS, you create it in the console."""
+"""Creates the DynamoDB table for the copy that runs on your computer.
+
+compose.yaml runs this once, before the DynamoDB version of the app starts. In AWS you
+create the table yourself, in the console, so this file is not used there.
+"""
 import asyncio
 import time
 
@@ -13,7 +17,7 @@ async def main():
                 TableName="links", BillingMode="PAY_PER_REQUEST",
                 KeySchema=[{"AttributeName": "code", "KeyType": "HASH"}],
                 AttributeDefinitions=[{"AttributeName": "code", "AttributeType": "S"}])
-        except ClientError as error:
+        except ClientError as error:               # "already exists" is fine, anything else is not
             if error.response["Error"]["Code"] != "ResourceInUseException":
                 raise
     print("table is ready")

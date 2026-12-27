@@ -14,11 +14,13 @@
 | Route 53 zone | 1 | monthly charge | $0.50 |
 | **Total** | | **$0.0154** | **about $13** |
 
-The snapshot adds a little: $0.05 per gigabyte a month for the blocks it stores.
+**Snapshots** add a little: $0.05 per gigabyte a month for the data they store. The first one holds everything on the disk, a few gigabytes. Each later one adds only what changed, so seven daily snapshots cost far less than seven full copies.
 
 Leaving it on costs **about $13 a month**. Running it only for a 3-hour class costs **about $0.05** in hourly charges.
 
-**These are free:** the VPC, Internet Gateway, security group, IAM role, Session Manager and Let's Encrypt certificate. CloudWatch Logs has a free allowance of 5 GB a month, which this lab won't reach.
+**These are free:** the VPC, Internet Gateway, security group, IAM role, Session Manager and Let's Encrypt certificate. Data Lifecycle Manager is free too.
+
+**These are free at this size:** CloudWatch gives every account 10 custom metrics, 10 alarms and 3 dashboards a month. We use 2, 6 and 1. SNS includes 1,000 emails a month. CloudWatch Logs has a free allowance of 5 GB a month, which this lab won't reach.
 
 ## What you still pay for when the server is stopped
 
@@ -28,7 +30,8 @@ Leaving it on costs **about $13 a month**. Running it only for a 3-hour class co
 | Elastic IP | **Yes** | $3.65 |
 | Disk | **Yes** | $1.28 |
 | Hosted zone | **Yes** | $0.50 |
-| **Total** | | **$5.43** |
+| Snapshots | **Yes** | $0.05 per GB |
+| **Total** | | **$5.43**, plus snapshots |
 
 "Stopped" does not mean "free". This surprises many people.
 
@@ -50,6 +53,17 @@ On our test server, a log line used just under 1 KB, so the free 5 GB covers mor
 By default, CloudWatch keeps logs **forever**, so the storage charge only ever grows. Set a retention period when you create a log group. We use 7 days.
 
 Bots add to your logs too. On a busy site, you pay to record people who were never your visitors.
+
+## Monitoring can cost money or save it
+
+- **It costs** when you measure a lot. Past the free allowance, each custom metric is $0.30 a month and each alarm $0.10. Two metrics on 1,000 servers would be about $600 a month.
+- **It saves** when an alarm acts. An alarm that stops an idle server can save more than it will ever cost.
+
+## Things people forget to delete
+
+- **Old volumes.** After a restore, the old disk stays in your account and is still charged, $1.28 a month here.
+- **AMIs.** An AMI has no price of its own, but you pay for its snapshot, at $0.05 per gigabyte a month. When you deregister the AMI, choose to delete its snapshot too.
+- **Snapshots.** Deleting a server or a snapshot policy does not delete the snapshots already taken.
 
 ## How to spend less
 

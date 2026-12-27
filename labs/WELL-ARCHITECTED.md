@@ -26,7 +26,7 @@ We rate each design as if it were **a small public service**. A different need w
 
 | Pillar | Lab 1 | Lab 2 | Lab 3 | Lab 4 | Lab 5 |
 |---|---|---|---|---|---|
-| Operational excellence | Weak | Fair | Fair | Fair | Fair |
+| Operational excellence | Fair | Fair | Fair | Fair | Fair |
 | Security | Fair | Fair | Fair | Good | Good |
 | Reliability | Weak | Good | Good | Good | Good |
 | Performance efficiency | Weak | Fair | Good | Strong | Strong |

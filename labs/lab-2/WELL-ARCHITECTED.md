@@ -8,7 +8,7 @@ The [AWS Well-Architected Framework](https://docs.aws.amazon.com/wellarchitected
 
 | Pillar | Rating | Lab 1 |
 |---|---|---|
-| Operational excellence | **Fair** | Weak |
+| Operational excellence | **Fair** | Fair |
 | Security | **Fair** | Fair |
 | Reliability | **Good** | Weak |
 | Performance efficiency | **Fair** | Weak |

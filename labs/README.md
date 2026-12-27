@@ -6,7 +6,7 @@ The app never changes. Each lab changes what runs around it, to fix a problem yo
 
 | Lab | Problem it solves | New services |
 |---|---|---|
-| [1. One server](lab-1/README.md) | Get a working site online | EC2, EBS, VPC, Route 53, IAM, Systems Manager, CloudWatch |
+| [1. One server](lab-1/README.md) | Get a working site online, look after it, and be able to replace it | EC2, EBS, VPC, Route 53, IAM, Systems Manager, CloudWatch, SNS, Data Lifecycle Manager |
 | [2. Load balancer and RDS](lab-2/README.md) | One failed server takes everything down | Elastic Load Balancing, Auto Scaling, RDS, NAT Gateway, ACM, Secrets Manager, ECR |
 | [3. Cache](lab-3/README.md) | Popular links overload the database | ElastiCache |
 | [4. CloudFront and Aurora](lab-4/README.md) | Distant users are slow, and there is no real sign-in | CloudFront, WAF, S3, Cognito, Aurora |
@@ -36,7 +36,7 @@ Each lab also has four shorter pages. Each ends with questions or exercises.
 
 | Pillar | Lab 1 | Lab 2 | Lab 3 | Lab 4 | Lab 5 |
 |---|---|---|---|---|---|
-| Operational excellence | Weak | Fair | Fair | Fair | Fair |
+| Operational excellence | Fair | Fair | Fair | Fair | Fair |
 | Security | Fair | Fair | Fair | Good | Good |
 | Reliability | Weak | Good | Good | Good | Good |
 | Performance efficiency | Weak | Fair | Good | Strong | Strong |

@@ -57,6 +57,7 @@ END
   printf '%s {\n  reverse_proxy app:8000\n}\n' "$DOMAIN"; } > $SETTINGS/Caddyfile)
 
 step "4/5 Starting Postgres, the app and Caddy"
+# A private network inside the server. Containers on it can find each other by name.
 docker network inspect shortener >/dev/null 2>&1 || docker network create shortener >/dev/null
 # Stop politely first, so the app can save its last clicks.
 docker stop caddy app >/dev/null 2>&1 || true
@@ -71,6 +72,7 @@ LOGS=(--log-driver awslogs --log-opt awslogs-region="$REGION"
 [[ -z ${NO_CLOUDWATCH:-} ]] || LOGS=()
 docker run -d --name app --network shortener --restart unless-stopped \
   --env-file $SETTINGS/app.env "${LOGS[@]}" url-shortener >/dev/null
+# Only Caddy uses -p, so it is the only container that the internet can reach.
 docker run -d --name caddy --network shortener --restart unless-stopped -p 80:80 -p 443:443 \
   -v $SETTINGS/Caddyfile:/etc/caddy/Caddyfile:ro -v caddy-data:/data caddy:2 >/dev/null
 
