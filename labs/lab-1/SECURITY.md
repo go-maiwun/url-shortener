@@ -32,6 +32,22 @@ These AWS-managed policies are convenient, but broader than we need. A productio
 - CloudTrail does not record the commands typed in a session. Session Manager can save those separately if you turn that on.
 - The app's log shows Caddy's address for every request, not the visitor's.
 
+## Who is knocking?
+
+Bots scan the whole internet for known weaknesses, all day. New HTTPS certificates are listed publicly, so a new site is found within minutes. Our own test server had more than 500 log lines in its first ten minutes, and many were not from us.
+
+| Paths containing | What the bot hopes to find |
+|---|---|
+| `.env`, `.git` | Passwords or source code left on the server by mistake |
+| `wp-login`, `wp-admin` | A WordPress site with a weak password |
+| `vite`, `@id`, `node_modules` | A development tool left open to the internet |
+
+Our app has none of these, so it answers `404`.
+
+The security group can't stop these requests. They arrive on port 443, just like any visitor. It works with **addresses and ports**, not with what a request asks for. Filtering by content is the job of WAF, in lab 4.
+
+You will look at your own visitors in the exercise "Who's visiting your server?" in the lab 1 guide.
+
 ## Known gaps
 
 | Gap | Why we accept it here | Where it improves |

@@ -36,6 +36,21 @@ Leaving it on costs **about $13 a month**. Running it only for a 3-hour class co
 
 Very little. Data sent to the internet is free for the first 100 GB a month, and a redirect is less than 1 KB. You pay for the server's **time**, not its visitors. The limit is what one small server can handle.
 
+## Logs cost money too
+
+CloudWatch Logs charges twice: once to **collect** a line, and again to **store** it.
+
+| Charge | Price |
+|---|---|
+| Collecting | $0.50 per GB, after the first 5 GB each month |
+| Storing | $0.03 per GB a month |
+
+On our test server, a log line used just under 1 KB, so the free 5 GB covers more than five million lines a month. This lab uses far less than that.
+
+By default, CloudWatch keeps logs **forever**, so the storage charge only ever grows. Set a retention period when you create a log group. We use 7 days.
+
+Bots add to your logs too. On a busy site, you pay to record people who were never your visitors.
+
 ## How to spend less
 
 - Stop the server when you are not using it.

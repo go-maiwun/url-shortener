@@ -6,6 +6,7 @@ not on this machine. DynamoDB and Cognito are simulated, so no AWS account is us
 import asyncio
 import importlib
 import json
+import logging
 import os
 import sys
 import time
@@ -207,6 +208,18 @@ def test_pages(start):
     assert c.get("/healthz").json() == {"status": "ok"}
     assert c.get("/").headers["location"] == "/app/index.html"
     assert "URL shortener" in c.get("/app/index.html").text
+
+
+def test_only_successful_health_checks_are_left_out_of_the_log(start):
+    start()
+    keep = sys.modules["app.main"].worth_logging
+
+    def record(path, status):
+        return logging.LogRecord("uvicorn.access", logging.INFO, "", 0, "%s %s %s %s %d",
+                                 ("1.2.3.4:5", "GET", path, "1.1", status), None)
+
+    assert not keep(record("/healthz", 200))
+    assert keep(record("/healthz", 503)) and keep(record("/", 302)) and keep(record("/.env", 404))
 
 
 def test_refuses_to_start_without_class_key(start):

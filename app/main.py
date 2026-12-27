@@ -22,6 +22,15 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(mess
 log = logging.getLogger("shortener")
 config.check()
 
+
+def worth_logging(record):
+    """Leave successful health checks out of the request log. Failed ones still appear."""
+    # uvicorn's request records hold: client, method, path, HTTP version, status.
+    return not (len(record.args) == 5 and record.args[2] == "/healthz" and record.args[4] == 200)
+
+
+logging.getLogger("uvicorn.access").addFilter(worth_logging)
+
 ALPHABET = string.ascii_letters + string.digits    # 62 characters
 CODE_LENGTH = 7                                    # 62^7 is about 3.5 trillion codes
 VALID_CODE = re.compile(rf"[A-Za-z0-9]{{{CODE_LENGTH}}}")

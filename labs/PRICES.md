@@ -22,7 +22,7 @@ Every cost page uses these prices. They are list prices for US East (N. Virginia
 | Route 53 hosted zone | $0.50 a month | [Route 53](https://aws.amazon.com/route53/pricing/) |
 | Secrets Manager | $0.40 per secret a month | [Secrets Manager](https://aws.amazon.com/secrets-manager/pricing/) |
 | ECR private storage | $0.10 per GB a month | [ECR](https://aws.amazon.com/ecr/pricing/) |
-| CloudWatch Logs | $0.50 per GB collected, first 5 GB a month free | [CloudWatch](https://aws.amazon.com/cloudwatch/pricing/) |
+| CloudWatch Logs | $0.50 per GB collected, first 5 GB a month free, plus $0.03 per GB a month stored | [CloudWatch](https://aws.amazon.com/cloudwatch/pricing/) |
 | S3 Standard | $0.023 per GB a month | [S3](https://aws.amazon.com/s3/pricing/) |
 
 ## Assumptions
