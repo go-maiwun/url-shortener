@@ -23,6 +23,8 @@ The last two name a **security group** as the source, not an address. New server
 
 ## Permissions the servers have
 
+This is the role `shortener-server`:
+
 | Permission | Limit it to |
 |---|---|
 | `AmazonSSMManagedInstanceCore` | |
@@ -30,7 +32,7 @@ The last two name a **security group** as the source, not an address. New server
 | `AmazonEC2ContainerRegistryPullOnly` | Can download images but not change them |
 | `secretsmanager:GetSecretValue` | The ARN of this one secret |
 
-Use a **different role** for the server that builds and pushes images. If an app server is broken into, the attacker must not be able to replace the image that every server runs.
+The temporary build server uses a **different role**, `shortener-builder`, which can push images but can't read the secret. If an app server is broken into, the attacker must not be able to replace the image that every server runs.
 
 ## Encryption
 

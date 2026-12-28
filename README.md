@@ -61,7 +61,7 @@ You build the AWS parts in the console. These scripts do the rest. Unless the ta
 | `deploy/bake.sh` | Lab 1, on a temporary server | Prepares a clean server to make an AMI from, and refuses one that holds secrets |
 | `deploy/check.sh` | All labs | Checks DNS, the app, the server and the certificate, and suggests fixes |
 | `deploy/check-network.sh` | Lab 2a, in AWS CloudShell | Checks your VPC, subnets, routes and security groups, and names anything wrong |
-| `deploy/push-image.sh` | Labs 2 to 5 | Builds the image and stores it in Amazon ECR |
+| `deploy/push-image.sh` | Labs 2 to 5, on a temporary build server | Builds the image and stores it in Amazon ECR |
 | `deploy/user-data.sh` | Labs 2 to 5 | Goes in the launch template, so new servers set themselves up. Not for lab 1, which has its own short script in the guide |
 
 For lab 1, run this on the server:

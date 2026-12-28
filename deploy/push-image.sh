@@ -1,5 +1,6 @@
 #!/bin/bash
 # Lab 2 onward: builds the app image and stores it in your Amazon ECR repository.
+# Run it on the temporary build server, which needs Docker and permission to push to ECR.
 # Create the repository in the ECR console first.
 #
 #   sudo ./deploy/push-image.sh [REPOSITORY-NAME] [TAG]

@@ -46,7 +46,7 @@ The cache also protects the database when traffic suddenly rises. But this has t
 
 ## Try it
 
-1. On an app server, run the command below with your cache's endpoint. Then run it on the lab 1 server. Give two reasons why the results differ.
+1. On an app server, run the command below with your cache's endpoint. Then run it in CloudShell, which is outside your network. Give two reasons why the results differ.
 
    ```bash
    timeout 3 bash -c '</dev/tcp/CACHE-ENDPOINT/6379' && echo reachable || echo blocked

@@ -2,7 +2,7 @@
 
 ![Architecture for lab 2](architecture.png)
 
-> **Before you start:** new AWS accounts can often run only five vCPUs of standard servers at once, and each `t3.micro` uses two. That is why we run two servers here. Stop your lab 1 server when you are not using it. You can ask for more in **Service Quotas**, which is free but can take a day or more.
+> **Before you start:** new AWS accounts can often run only five vCPUs of standard servers at once, and each `t3.micro` uses two. That is why we run two servers here. If you still have your lab 1 server, stop it. This lab does not need it. You can ask for more in **Service Quotas**, which is free but can take a day or more.
 
 **Go deeper:** [Security](SECURITY.md) · [Networking](NETWORKING.md) · [Cost](COST.md) · [Well-Architected](WELL-ARCHITECTED.md)
 
@@ -39,7 +39,7 @@
 - **What it is:** a database that AWS runs for you. Ours is Postgres, the same as in lab 1.
 - **Why we use it:** all servers must share the same data, so it can't live on any one of them. RDS also handles backups, updates and failover.
 - **Remember:** with **Multi-AZ**, RDS keeps a standby copy in another zone. Every write is saved in both places. If the primary fails, the standby takes over. You can't read from this standby; it exists for safety, not speed. We add it **last**, because some free accounts may not allow it.
-- **Backups:** RDS takes one every day by itself. You choose how many days to keep.
+- **Backups:** RDS takes one every day by itself. You choose how many days to keep. We keep one, because free accounts may not allow more. Restoring a backup creates a **new** database with a new address.
 
 ### Private subnets and the NAT Gateway
 
@@ -63,7 +63,7 @@
 
 - **What it is:** a private registry for Docker images.
 - **Why we use it:** servers now start by themselves, so nobody is there to build the app. You build the image once, and every server downloads the same copy.
-- **Who builds it:** your lab 1 server. It gets its own IAM role, because the servers that visitors reach must never be able to change the image.
+- **Who builds it:** a temporary **build server**. You launch it, build and push the image, and terminate it. It has its own IAM role, `shortener-builder`, because the servers that visitors reach must never be able to change the image.
 - **Remember:** to update the app, push a new image and then replace the servers.
 
 ## Services you already know
