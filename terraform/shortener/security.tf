@@ -1,0 +1,76 @@
+# Lab 2a: security groups. A chain, where each layer accepts traffic only from the one in front.
+# The console adds an "allow everything out" rule for you. Terraform does not, so you write it here.
+
+# ---- Load balancer: anyone may visit ----
+
+resource "aws_security_group" "alb" {
+  name        = "shortener-alb"
+  description = "Visitors to the load balancer"
+  vpc_id      = aws_vpc.main.id
+  tags        = { Name = "shortener-alb" }
+}
+
+resource "aws_vpc_security_group_ingress_rule" "alb" {
+  for_each = { http = 80, https = 443 }
+
+  security_group_id = aws_security_group.alb.id
+  description       = "${upper(each.key)} from anywhere"
+  cidr_ipv4         = "0.0.0.0/0"
+  ip_protocol       = "tcp"
+  from_port         = each.value
+  to_port           = each.value
+}
+
+# It only ever needs to call the app servers.
+resource "aws_vpc_security_group_egress_rule" "alb_to_app" {
+  security_group_id            = aws_security_group.alb.id
+  description                  = "To the app servers"
+  referenced_security_group_id = aws_security_group.app.id
+  ip_protocol                  = "tcp"
+  from_port                    = 8000
+  to_port                      = 8000
+}
+
+# ---- App servers: only the load balancer may call them ----
+
+resource "aws_security_group" "app" {
+  name        = "shortener-app"
+  description = "Load balancer to the app"
+  vpc_id      = aws_vpc.main.id
+  tags        = { Name = "shortener-app" }
+}
+
+resource "aws_vpc_security_group_ingress_rule" "app_from_alb" {
+  security_group_id            = aws_security_group.app.id
+  description                  = "From the load balancer"
+  referenced_security_group_id = aws_security_group.alb.id
+  ip_protocol                  = "tcp"
+  from_port                    = 8000
+  to_port                      = 8000
+}
+
+# They download the image, read the secret and send logs, so they may call out.
+resource "aws_vpc_security_group_egress_rule" "app_out" {
+  security_group_id = aws_security_group.app.id
+  description       = "Anywhere"
+  cidr_ipv4         = "0.0.0.0/0"
+  ip_protocol       = "-1" # every protocol
+}
+
+# ---- Database: only the app servers may call it, and it never calls anyone ----
+
+resource "aws_security_group" "db" {
+  name        = "shortener-db"
+  description = "App to the database"
+  vpc_id      = aws_vpc.main.id
+  tags        = { Name = "shortener-db" }
+}
+
+resource "aws_vpc_security_group_ingress_rule" "db_from_app" {
+  security_group_id            = aws_security_group.db.id
+  description                  = "From the app servers"
+  referenced_security_group_id = aws_security_group.app.id
+  ip_protocol                  = "tcp"
+  from_port                    = 5432
+  to_port                      = 5432
+}
