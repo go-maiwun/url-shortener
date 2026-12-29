@@ -1,0 +1,92 @@
+# Lab 2g: change AWS. Nothing here happens by itself: somebody has to click "Run workflow".
+# Choose "plan" to look, "apply" to build or change, and "destroy" to delete everything.
+
+name: Terraform run
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: What should Terraform do?
+        type: choice
+        options: [plan, apply, destroy]
+        default: plan
+      confirm:
+        description: To destroy, also type the word destroy here
+        type: string
+        required: false
+
+permissions:
+  id-token: write # sign in to AWS without a password
+  contents: read # download the code
+
+# One run at a time. A second one waits, and never interrupts the first.
+concurrency:
+  group: terraform
+  cancel-in-progress: false
+
+env:
+  TF_IN_AUTOMATION: "true"
+  TF_VAR_zone_name: ${{ vars.ZONE_NAME }}
+  TF_VAR_domain: ${{ vars.DOMAIN }}
+  TF_VAR_alert_email: ${{ vars.ALERT_EMAIL }}
+  TF_VAR_class_key: ${{ secrets.CLASS_KEY }}
+  ACTION: ${{ inputs.action }}
+  CONFIRM: ${{ inputs.confirm }}
+
+defaults:
+  run:
+    shell: bash
+    working-directory: terraform/shortener
+
+jobs:
+  terraform:
+    if: vars.DOMAIN != '' # do nothing in a repository that is not connected to AWS
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - name: Check the request
+        working-directory: .
+        run: |
+          if [ "$GITHUB_REF" != refs/heads/main ]; then
+            echo "::error::Run this from the main branch. Merge your pull request first."; exit 1
+          fi
+          if [ "$ACTION" = destroy ] && [ "$CONFIRM" != destroy ]; then
+            echo "::error::To delete everything, type the word destroy in the second box."; exit 1
+          fi
+
+      - name: Download the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Terraform
+        uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: "~1.17.0"
+          terraform_wrapper: false
+
+      - name: Sign in to AWS
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/shortener-github-apply
+          aws-region: us-east-1
+
+      - name: Connect to the state
+        env:
+          ACCOUNT: ${{ secrets.AWS_ACCOUNT_ID }}
+        run: terraform init -input=false -lockfile=readonly -backend-config="bucket=shortener-tfstate-$ACCOUNT"
+
+      # The plan is saved in a file, so that the next step does exactly this and nothing else.
+      - name: Plan
+        run: |
+          OPTIONS=()
+          if [ "$ACTION" = destroy ]; then OPTIONS+=(-destroy); fi
+          terraform plan -input=false -no-color -out=tfplan "${OPTIONS[@]}" | tee "$RUNNER_TEMP/plan.txt"
+          { echo "### $ACTION"; grep -E '^(Plan:|No changes)' "$RUNNER_TEMP/plan.txt" || true; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Change AWS
+        if: inputs.action != 'plan'
+        run: |
+          terraform apply -input=false -no-color tfplan
+          echo "Finished: $ACTION" >> "$GITHUB_STEP_SUMMARY"

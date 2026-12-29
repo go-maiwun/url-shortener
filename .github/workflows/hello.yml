@@ -1,0 +1,32 @@
+# Lab 2g: your first workflow. It says hello, and shows the identity that GitHub presents to AWS.
+# It does not touch AWS. Start it by hand: Actions, "Hello", "Run workflow".
+
+name: Hello
+
+on:
+  workflow_dispatch: # only when somebody clicks "Run workflow"
+
+permissions:
+  id-token: write # lets this job ask GitHub for its identity
+
+jobs:
+  hello:
+    runs-on: ubuntu-latest # a new, empty computer that is thrown away afterwards
+    steps:
+      - name: Say hello
+        run: echo "Hello from a computer that GitHub started for you"
+
+      - name: Show who GitHub says you are
+        run: |
+          # Ask GitHub for a signed identity card. Its middle part holds the details.
+          TOKEN=$(curl -sS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=sts.amazonaws.com" | jq -r .value)
+          SUBJECT=$(jq -rn --arg t "$TOKEN" '$t | split(".")[1] | gsub("-";"+") | gsub("_";"/") | @base64d | fromjson | .sub')
+
+          {
+            echo "## Your identity"
+            echo "Copy this line into \`terraform/pipeline/terraform.tfvars\`:"
+            echo '```'
+            echo "github_identity = \"${SUBJECT%%:ref:*}\""
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"

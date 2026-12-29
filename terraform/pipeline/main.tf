@@ -1,0 +1,120 @@
+# Lab 2g: let one GitHub repository sign in to your AWS account, without any password or key.
+
+data "aws_caller_identity" "me" {}
+
+locals {
+  account = data.aws_caller_identity.me.account_id
+
+  # The one role that the pipeline may create and change: the role of the app servers.
+  server_role    = "arn:aws:iam::${local.account}:role/shortener-server"
+  server_profile = "arn:aws:iam::${local.account}:instance-profile/shortener-server"
+
+  # Two roles. The last part of the identity says what GitHub was doing at that moment.
+  roles = {
+    plan  = "pull_request"        # any pull request in your repository
+    apply = "ref:refs/heads/main" # only code that was merged to main
+  }
+}
+
+# "AWS, believe identity cards that GitHub signed."
+resource "aws_iam_openid_connect_provider" "github" {
+  url            = "https://token.actions.githubusercontent.com"
+  client_id_list = ["sts.amazonaws.com"]
+}
+
+resource "aws_iam_role" "github" {
+  for_each = local.roles
+
+  name        = "shortener-github-${each.key}"
+  description = "GitHub Actions: terraform ${each.key}"
+
+  # Who may use this role: only this repository, and only for this purpose.
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect    = "Allow"
+      Action    = "sts:AssumeRoleWithWebIdentity"
+      Principal = { Federated = aws_iam_openid_connect_provider.github.arn }
+      Condition = {
+        StringEquals = {
+          "token.actions.githubusercontent.com:aud" = "sts.amazonaws.com"
+          "token.actions.githubusercontent.com:sub" = "${var.github_identity}:${each.value}"
+        }
+      }
+    }]
+  })
+}
+
+# ---- Plan: may look at everything, and change nothing ----
+
+resource "aws_iam_role_policy_attachment" "plan" {
+  role       = aws_iam_role.github["plan"].name
+  policy_arn = "arn:aws:iam::aws:policy/ReadOnlyAccess"
+}
+
+# ---- Apply: may build and delete, but not hand out permissions ----
+
+resource "aws_iam_role_policy_attachment" "apply" {
+  role       = aws_iam_role.github["apply"].name
+  policy_arn = "arn:aws:iam::aws:policy/PowerUserAccess" # everything except users, roles and permissions
+}
+
+# The app servers need a role too, so allow exactly that one.
+resource "aws_iam_role_policy" "manage_server_role" {
+  name = "manage-server-role"
+  role = aws_iam_role.github["apply"].name
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Sid    = "TheServerRole"
+        Effect = "Allow"
+        Action = [
+          "iam:CreateRole", "iam:DeleteRole", "iam:GetRole", "iam:UpdateRole", "iam:UpdateRoleDescription",
+          "iam:UpdateAssumeRolePolicy", "iam:TagRole", "iam:UntagRole", "iam:ListRoleTags",
+          "iam:ListRolePolicies", "iam:GetRolePolicy", "iam:PutRolePolicy", "iam:DeleteRolePolicy",
+          "iam:ListAttachedRolePolicies", "iam:ListInstanceProfilesForRole",
+        ]
+        Resource = local.server_role
+      },
+      {
+        Sid      = "OnlyThesePolicies"
+        Effect   = "Allow"
+        Action   = ["iam:AttachRolePolicy", "iam:DetachRolePolicy"]
+        Resource = local.server_role
+        Condition = {
+          ArnEquals = {
+            "iam:PolicyARN" = [
+              "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore",
+              "arn:aws:iam::aws:policy/CloudWatchAgentServerPolicy",
+              "arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryPullOnly",
+            ]
+          }
+        }
+      },
+      {
+        Sid    = "TheServerProfile"
+        Effect = "Allow"
+        Action = [
+          "iam:CreateInstanceProfile", "iam:DeleteInstanceProfile", "iam:GetInstanceProfile",
+          "iam:AddRoleToInstanceProfile", "iam:RemoveRoleFromInstanceProfile",
+          "iam:TagInstanceProfile", "iam:UntagInstanceProfile", "iam:ListInstanceProfileTags",
+        ]
+        Resource = local.server_profile
+      },
+      {
+        Sid       = "GiveTheRoleToServersOnly"
+        Effect    = "Allow"
+        Action    = "iam:PassRole"
+        Resource  = local.server_role
+        Condition = { StringEquals = { "iam:PassedToService" = "ec2.amazonaws.com" } }
+      },
+    ]
+  })
+}
+
+output "roles" {
+  description = "The roles that GitHub can use"
+  value       = { for name, role in aws_iam_role.github : name => role.arn }
+}

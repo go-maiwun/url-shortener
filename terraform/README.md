@@ -52,6 +52,10 @@ When you finish for the day, `terraform destroy` deletes all of it, **including 
 3. **Never commit `terraform.tfvars` or a state file.** Git already ignores both. The first holds your class key, and the state holds details of everything you built.
 4. **Do commit `.terraform.lock.hcl`.** It makes everyone use the same provider version.
 
+## From your computer to GitHub
+
+From lab 2g on, GitHub Actions runs these files for you. See [Let GitHub run Terraform](pipeline/README.md).
+
 ## The state
 
 Terraform keeps a record of what it built, called the **state**. Without it, Terraform does not know that your resources exist. It lives in a private, encrypted S3 bucket that keeps old versions, and it is locked while someone is changing things.

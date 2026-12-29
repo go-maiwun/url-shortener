@@ -1,0 +1,3 @@
+# Copy this file to terraform.tfvars, and put in the line that the Hello workflow prints.
+
+github_identity = "repo:YOUR-NAME@123456/YOUR-REPOSITORY@456789"
