@@ -6,7 +6,7 @@ name: Terraform plan
 on:
   pull_request:
     paths:
-      - "terraform/shortener/**"
+      - "terraform/lab-*/**"
 
 permissions:
   id-token: write # sign in to AWS without a password
@@ -20,21 +20,29 @@ env:
   TF_VAR_alert_email: ${{ vars.ALERT_EMAIL }}
   TF_VAR_class_key: ${{ secrets.CLASS_KEY }}
 
-defaults:
-  run:
-    shell: bash
-    working-directory: terraform/shortener
-
 jobs:
   plan:
     if: vars.DOMAIN != '' # do nothing in a repository that is not connected to AWS
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+        working-directory: terraform/${{ vars.LAB }} # the lab you are working on
     steps:
       - name: Download the code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+
+      - name: Find the lab
+        working-directory: .
+        env:
+          LAB: ${{ vars.LAB }}
+        run: |
+          if [ -z "$LAB" ] || [ ! -f "terraform/$LAB/versions.tf" ]; then
+            echo "::error::Set the variable LAB to a folder in terraform/, such as lab-2. It is now '$LAB'."; exit 1
+          fi
 
       - name: Install Terraform
         uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
@@ -67,10 +75,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
+          LAB: ${{ vars.LAB }}
         run: |
           # Leave out the long list of "Refreshing state" lines, and stay under GitHub's size limit.
           {
-            echo "### Terraform plan"
+            echo "### Terraform plan for $LAB"
             grep -E '^(Plan:|No changes)' "$RUNNER_TEMP/plan.txt" || true
             echo; echo '<details><summary>Show everything</summary>'; echo; echo '```'
             grep -vE ': (Refreshing state|Reading|Read complete)' "$RUNNER_TEMP/plan.txt" | head -c 60000 || true

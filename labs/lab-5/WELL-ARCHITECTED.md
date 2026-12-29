@@ -8,7 +8,7 @@ The [AWS Well-Architected Framework](https://docs.aws.amazon.com/wellarchitected
 
 | Pillar | Rating | Lab 4 |
 |---|---|---|
-| Operational excellence | **Fair** | Fair |
+| Operational excellence | **Good** | Good |
 | Security | **Good** | Good |
 | Reliability | **Good** | Good |
 | Performance efficiency | **Strong** | Strong |
@@ -17,11 +17,11 @@ The [AWS Well-Architected Framework](https://docs.aws.amazon.com/wellarchitected
 
 ## Why, and what to do next
 
-### Operational excellence: Fair
+### Operational excellence: Good
 
-The easiest database to run: no servers, versions or failovers. The rest is the same as lab 4 and still built by hand.
+The easiest database to run: no servers, versions or failovers. The rest is the same as lab 4, and there is less code to look after.
 
-**Next step:** Describe it in code. Add alarms for rejected requests and unusual table activity.
+**Next step:** Add alarms for rejected requests and unusual table activity.
 
 ### Security: Good
 

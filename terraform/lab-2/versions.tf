@@ -11,7 +11,8 @@ terraform {
   }
 
   # The state is Terraform's record of what it built. It lives in S3, not on your computer.
-  # The bucket name is different for everyone, so it comes from backend.hcl.
+  # The bucket name is different for everyone, so it comes from terraform/backend.hcl.
+  # Every lab uses the same key, because every lab is the same system at a different stage.
   backend "s3" {
     key          = "shortener/terraform.tfstate"
     region       = "us-east-1"

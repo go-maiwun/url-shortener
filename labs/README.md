@@ -4,6 +4,8 @@ Read the page for each lab before you build it. Each one explains every service 
 
 The app never changes. Each lab changes what runs around it, to fix a problem you saw in an earlier design.
 
+**How you build also changes.** Lab 1 and the first half of lab 2 are by hand. Then you build lab 2 again with [Terraform](../terraform/README.md), and a [pipeline](../terraform/pipeline/README.md) runs it from there on.
+
 | Lab | Problem it solves | New services |
 |---|---|---|
 | [1. One server](lab-1/README.md) | Get a working site online, look after it, and recover it | EC2, EBS, VPC, Route 53, IAM, Systems Manager, CloudWatch, SNS, Data Lifecycle Manager |
@@ -20,6 +22,7 @@ No design is simply "better". Each one removes a problem and hands you another. 
 |---|---|---|
 | 1 | One server. Simple and cheap | Everything fails together |
 | 2 | Several servers and a managed database | Shared data, more parts to connect, and a much bigger bill |
+| 2, as code | Terraform and a pipeline. Anyone can rebuild and review the system | One command can delete everything, and the pipeline is a new way into your account |
 | 3 | A cache in front of the database | Two copies of the data. Which one is right, and what happens when the cache is down? |
 | 4 | Edge locations and a faster database | A problem can hide in many more places, and it costs the most |
 | 5 | A database with no servers to manage | You must know your questions before you design the table |
@@ -50,7 +53,7 @@ Each lab also has four shorter pages. Each ends with questions or exercises.
 
 | Pillar | Lab 1 | Lab 2 | Lab 3 | Lab 4 | Lab 5 |
 |---|---|---|---|---|---|
-| Operational excellence | Fair | Fair | Fair | Fair | Fair |
+| Operational excellence | Fair | Good | Good | Good | Good |
 | Security | Fair | Fair | Fair | Good | Good |
 | Reliability | Weak | Good | Good | Good | Good |
 | Performance efficiency | Weak | Fair | Good | Strong | Strong |

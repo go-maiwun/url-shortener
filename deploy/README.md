@@ -1,0 +1,34 @@
+# Scripts
+
+Each script starts with a note that says what it does and how to run it. Run them from the main folder, for example `./deploy/check.sh maria.example.com`.
+
+## Lab 1: on the server
+
+| Script | What it does |
+|---|---|
+| `lab1-setup.sh` | Installs Docker, then runs the app, Postgres and Caddy (HTTPS) |
+| `setup-monitoring.sh` | Installs the CloudWatch agent, which reports memory and disk space |
+| `bake.sh` | Prepares a clean, temporary server to make an AMI from, and refuses one that holds secrets |
+
+## Lab 2, built by hand (2a to 2c)
+
+| Script | Where it runs | What it does |
+|---|---|---|
+| `check-network.sh` | CloudShell | Checks the VPC, subnets, routes and security groups, and names anything wrong |
+| `push-image.sh` | A temporary build server | Builds the app image and stores it in ECR |
+| `user-data.sh` | Every new server, by itself | Sets up a server. You fill in four values and paste it in the launch template |
+
+## Lab 2 with Terraform, and later labs
+
+| Script | Where it runs | What it does |
+|---|---|---|
+| `create-state-bucket.sh` | Your computer, once | Makes the private bucket that holds Terraform's state |
+
+## Every lab
+
+| Script | Where it runs | What it does |
+|---|---|---|
+| `check.sh` | Lab 1: the server. Later: CloudShell | Checks DNS, the app, the server and the certificate, and suggests fixes |
+| `check-cleanup.sh` | CloudShell or your computer | From lab 2: lists anything that is left after you delete everything |
+
+The `check` scripts only look. They never change anything.

@@ -8,7 +8,7 @@ The [AWS Well-Architected Framework](https://docs.aws.amazon.com/wellarchitected
 
 | Pillar | Rating | Lab 3 |
 |---|---|---|
-| Operational excellence | **Fair** | Fair |
+| Operational excellence | **Good** | Good |
 | Security | **Good** | Fair |
 | Reliability | **Good** | Good |
 | Performance efficiency | **Strong** | Good |
@@ -17,11 +17,11 @@ The [AWS Well-Architected Framework](https://docs.aws.amazon.com/wellarchitected
 
 ## Why, and what to do next
 
-### Operational excellence: Fair
+### Operational excellence: Good
 
-Most parts are managed by AWS, so there is less to maintain. But there are many of them, all connected by hand, and that is hard to rebuild or review.
+Most parts are managed by AWS, so there is less to maintain. But there are many of them, and only the code makes a design like this possible to review and rebuild.
 
-**Next step:** Describing this design in code is no longer optional. Add alarms on CloudFront errors and WAF blocks.
+**Next step:** Add alarms on CloudFront errors and WAF blocks.
 
 ### Security: Good
 

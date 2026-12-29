@@ -8,7 +8,7 @@ The [AWS Well-Architected Framework](https://docs.aws.amazon.com/wellarchitected
 
 | Pillar | Rating | Lab 1 |
 |---|---|---|
-| Operational excellence | **Fair** | Fair |
+| Operational excellence | **Good** | Fair |
 | Security | **Fair** | Fair |
 | Reliability | **Good** | Weak |
 | Performance efficiency | **Fair** | Weak |
@@ -17,11 +17,13 @@ The [AWS Well-Architected Framework](https://docs.aws.amazon.com/wellarchitected
 
 ## Why, and what to do next
 
-### Operational excellence: Fair
+### Operational excellence: Good
 
-Failed servers are replaced automatically, and every server starts from the same image. Alarms email you about unhealthy servers, errors and the database. But the network was still built by hand.
+Failed servers are replaced automatically, and alarms email you about unhealthy servers, errors and the database. The whole design is code, so it can be reviewed, repeated and rebuilt. Changes go through a pull request that shows the plan first.
 
-**Next step:** Put the design in CloudFormation or Terraform.
+This rating is for the design **after lab 2g**. Built by hand, as in lab 2c, we would rate it **Fair**.
+
+**Next step:** Require a second person to approve every change. Watch for changes made outside Terraform.
 
 ### Security: Fair
 

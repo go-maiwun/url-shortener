@@ -50,31 +50,43 @@ export CLASS_KEY=choose-a-key DB_PASSWORD=your-password
 
 The app creates its Postgres table when it starts.
 
-## Deploy to EC2
+## Find your way around
 
-You build the AWS parts by hand in the console first. From lab 2d on, [Terraform](terraform/README.md) builds them. These scripts do the rest. Unless the table says otherwise, they run on the server, which must be Amazon Linux 2023:
+| Folder | What is in it |
+|---|---|
+| [`labs/`](labs/README.md) | **Start here.** A reading page, a diagram and notes for each lab |
+| [`terraform/`](terraform/README.md) | The AWS design as code, with one complete folder per lab |
+| [`deploy/`](deploy/README.md) | Scripts that set up servers and check your work |
+| `.github/workflows/` | The pipelines, which are [explained here](terraform/pipeline/README.md) |
+| `app/`, `static/` | The app and its web page. The same in every lab |
+| `local/`, `compose.yaml` | For running the app on your own computer |
+| `tests/` | Checks that the app works |
 
-| Script | Used in | What it does |
-|---|---|---|
-| `deploy/lab1-setup.sh` | Lab 1 | Installs Docker, then runs the app, Postgres and Caddy (HTTPS) |
-| `deploy/setup-monitoring.sh` | Lab 1 | Installs the CloudWatch agent, which reports memory and disk space |
-| `deploy/bake.sh` | Lab 1, on a temporary server | Prepares a clean server to make an AMI from, and refuses one that holds secrets |
-| `deploy/check.sh` | All labs | Checks DNS, the app, the server and the certificate, and suggests fixes |
-| `deploy/check-network.sh` | Lab 2a, in AWS CloudShell | Checks your VPC, subnets, routes and security groups, and names anything wrong |
-| `deploy/push-image.sh` | Labs 2 to 5, on a temporary build server | Builds the image and stores it in Amazon ECR |
-| `deploy/create-state-bucket.sh` | Lab 2d, on your computer | Makes the private bucket that holds Terraform's state |
-| `deploy/check-cleanup.sh` | Labs 2 to 5, on your computer or in CloudShell | Lists anything that is still there after you delete everything |
-| `deploy/user-data.sh` | Labs 2b and 2c | Goes in the launch template that you make by hand, so new servers set themselves up. Terraform has its own copy. Lab 1 has a shorter script in the guide |
+## How you build each lab
 
-For lab 1, run this on the server:
+| Lab | How |
+|---|---|
+| 1, 2a to 2c | By hand in the AWS console, with help from the scripts |
+| 2d to 2f | The same lab 2, with [Terraform](terraform/README.md) on your own computer |
+| 2g and later | With Terraform, run by GitHub Actions |
+
+## The course repository, and yours
+
+This repository is **public**, and it is never connected to an AWS account. From lab 2g, you work in a **private copy** of your own:
+
+1. Choose **Use this template**, then **Create a new repository**, and make it **Private**.
+2. Connect it to your account, as [explained here](terraform/pipeline/README.md).
+
+To bring new course files into your copy later, run this in your copy. The first line is needed only once:
 
 ```bash
-sudo ./deploy/lab1-setup.sh maria.example.com CLASS-KEY
+git remote add course GITHUB-ADDRESS-OF-THIS-REPOSITORY
+git switch main && git pull && git switch -c course-update
+git fetch course && git archive course/main | tar x
+git status
 ```
 
-You can run it again at any time. Links and the database password are kept.
-
-[Lab 1](labs/lab-1/README.md#backups-the-options-and-when-to-use-each) also explains how to back up, restore and monitor the server.
+Read what changed, then commit it and open a pull request. **It replaces course files that you edited,** but not files that only you have.
 
 ## Read the code
 
@@ -82,7 +94,7 @@ Start with `app/main.py`. It lists every address the app answers and what happen
 
 ## Settings for each lab
 
-In lab 1, `lab1-setup.sh` fills these in for you. From lab 2, change them in the settings block of `user-data.sh`.
+You rarely set these yourself. In lab 1, `lab1-setup.sh` fills them in. In labs 2b and 2c, you change them in `deploy/user-data.sh`. From lab 2d, Terraform fills them in.
 
 | Setting | Lab 1 | Lab 2 | Lab 3 | Lab 4 | Lab 5 |
 |---|---|---|---|---|---|

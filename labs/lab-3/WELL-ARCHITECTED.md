@@ -8,7 +8,7 @@ The [AWS Well-Architected Framework](https://docs.aws.amazon.com/wellarchitected
 
 | Pillar | Rating | Lab 2 |
 |---|---|---|
-| Operational excellence | **Fair** | Fair |
+| Operational excellence | **Good** | Good |
 | Security | **Fair** | Fair |
 | Reliability | **Good** | Good |
 | Performance efficiency | **Good** | Fair |
@@ -17,7 +17,7 @@ The [AWS Well-Architected Framework](https://docs.aws.amazon.com/wellarchitected
 
 ## Why, and what to do next
 
-### Operational excellence: Fair
+### Operational excellence: Good
 
 The same as lab 2, with one more part to watch. You now have a useful number to track: the cache hit rate.
 

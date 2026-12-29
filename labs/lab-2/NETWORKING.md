@@ -25,7 +25,7 @@ Each subnet is named after its layer and zone, such as `shortener-app-b`. In lab
 | `10.0.0.0/16` | local | local | local |
 | `0.0.0.0/0` | Internet Gateway | NAT Gateway | *No route* |
 
-You build this network in lab 2a and add the NAT Gateway in lab 2c. Until then, the app layer has no way out either.
+By hand, you build this network in lab 2a and add the NAT Gateway in lab 2c. With Terraform, that is labs 2d and 2e. Until then, the app layer has no way out either.
 
 This table is the whole difference between public and private. The data layer has no path to the internet in either direction.
 

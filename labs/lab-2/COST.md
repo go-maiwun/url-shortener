@@ -21,6 +21,8 @@
 
 Leaving it on costs **about $109 a month**. Running it only for a 3-hour class costs **about $0.42** in hourly charges.
 
+Terraform and its state bucket add almost nothing. GitHub Actions is free at this size: a private repository on a free plan includes 2,000 minutes a month, and one build of the lab takes about 15.
+
 ECR storage ($0.10 per gigabyte a month) and logs add a few cents at this size. The ACM certificate is free.
 
 Without the standby database, the total is **about $95 a month**. You build the lab that way first, and add the standby last if your account allows it.
@@ -50,6 +52,8 @@ More than half the bill is **networking**. New engineers often compare only serv
 - Auto Scaling: each extra `t3.micro` is $0.0104 an hour, only while it runs.
 
 ## When you pause
+
+**If you built it with Terraform, destroy it.** You can have it back in about 12 minutes, but your links are lost. If you built it by hand:
 
 1. Set the Auto Scaling group to zero servers.
 2. Delete the NAT Gateway **and release its Elastic IP**. An unused address is still charged.

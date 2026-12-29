@@ -6,7 +6,7 @@
 set -euo pipefail
 export AWS_PAGER=""
 REGION=us-east-1
-PROJECT=$(cd "$(dirname "$0")/../terraform/shortener" && pwd)
+TERRAFORM=$(cd "$(dirname "$0")/../terraform" && pwd)
 
 # "tr" removes an invisible character that the AWS CLI adds on Windows.
 ACCOUNT=$(aws sts get-caller-identity --query Account --output text | tr -d '\r') ||
@@ -35,6 +35,6 @@ aws s3api put-bucket-policy --bucket "$BUCKET" --region "$REGION" --policy "{
   }]
 }"
 
-echo "bucket = \"$BUCKET\"" > "$PROJECT/backend.hcl"
+echo "bucket = \"$BUCKET\"" > "$TERRAFORM/backend.hcl"
 echo; echo "Done. S3 encrypts everything in the bucket by itself."
-echo "The bucket name is saved in terraform/shortener/backend.hcl"
+echo "The bucket name is saved in terraform/backend.hcl. Every lab uses it."

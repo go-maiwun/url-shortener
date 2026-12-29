@@ -4,6 +4,8 @@ In lab 2g, GitHub Actions takes over the job of running Terraform. This small pr
 
 There is no password and no access key. Each time a workflow runs, GitHub shows a signed identity, and AWS gives it a temporary sign-in.
 
+![A pull request runs the plan with a role that can only look. After you merge, you choose apply, which uses a role that may build.](delivery.png)
+
 ## The three workflows
 
 They are in `.github/workflows/`.
@@ -11,7 +13,7 @@ They are in `.github/workflows/`.
 | Workflow | What starts it | What it does |
 |---|---|---|
 | **Hello** | You | Prints the identity of your repository. It does not touch AWS |
-| **Terraform plan** | A pull request that changes `terraform/shortener` | Writes the plan on the pull request |
+| **Terraform plan** | A pull request that changes a `terraform/lab-` folder | Writes the plan on the pull request |
 | **Terraform run** | You, from the `main` branch | Plans, applies or destroys |
 
 The two Terraform workflows do nothing until the variable `DOMAIN` exists, so they stay quiet in the public course repository.
@@ -31,9 +33,24 @@ In your **private** repository, under **Settings**, **Secrets and variables**, *
 |---|---|---|
 | `AWS_ACCOUNT_ID` | Secret | Your 12-digit account number |
 | `CLASS_KEY` | Secret | Your class key |
+| `LAB` | Variable | The folder to run, such as `lab-2`. Change it when you move to the next lab |
 | `ZONE_NAME` | Variable | Your hosted zone, such as `example.com` |
 | `DOMAIN` | Variable | The address of your site, such as `maria.example.com` |
 | `ALERT_EMAIL` | Variable | Where alarm emails go |
+
+## Set it up
+
+1. Run the **Hello** workflow, and copy the line that it prints.
+2. In this folder, copy `terraform.tfvars.example` to `terraform.tfvars`, and replace the example with your line.
+3. Run `terraform init -backend-config=../backend.hcl`, then `terraform apply`. It adds 6 resources.
+4. Add the values above to GitHub.
+
+If your account already has a GitHub identity provider, AWS refuses a second one. Bring in the one you have, and apply again:
+
+```bash
+terraform import aws_iam_openid_connect_provider.github \
+  arn:aws:iam::ACCOUNT:oidc-provider/token.actions.githubusercontent.com
+```
 
 ## Know the risks
 

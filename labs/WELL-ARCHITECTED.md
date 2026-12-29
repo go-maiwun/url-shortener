@@ -26,7 +26,7 @@ We rate each design as if it were **a small public service**. A different need w
 
 | Pillar | Lab 1 | Lab 2 | Lab 3 | Lab 4 | Lab 5 |
 |---|---|---|---|---|---|
-| Operational excellence | Fair | Fair | Fair | Fair | Fair |
+| Operational excellence | Fair | Good | Good | Good | Good |
 | Security | Fair | Fair | Fair | Good | Good |
 | Reliability | Weak | Good | Good | Good | Good |
 | Performance efficiency | Weak | Fair | Good | Strong | Strong |
@@ -46,7 +46,7 @@ See the [price list](PRICES.md) for the assumptions.
 
 - **No design wins everywhere.** Lab 4 is strong on performance and weak on cost. Lab 1 is the reverse.
 - **More services do not always mean higher ratings.** Lab 5 has fewer parts than lab 4 and rates as well or better in every pillar.
-- **Operational excellence never gets past Fair.** You built everything by hand in the console, which is a good way to learn and a poor way to run a business. Describing your design in CloudFormation or Terraform is the natural next skill.
+- **Operational excellence improves once, in lab 2, and then stays.** Terraform and a reviewed pipeline are worth more here than any AWS service. Every later lab gets the benefit for free.
 
 ## Try a real review
 
