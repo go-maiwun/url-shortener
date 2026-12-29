@@ -2,3 +2,13 @@
 __pycache__/
 .pytest_cache/
 *.env
+
+# Terraform. The state and terraform.tfvars hold secrets, so they must never be committed.
+# Do commit .terraform.lock.hcl: it records the exact provider versions.
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+backend.hcl
+*.tfplan
+crash.log

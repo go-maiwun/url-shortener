@@ -1,0 +1,48 @@
+# Lab 2c: the certificate, and the name that leads to the load balancer.
+
+# "data" means: look this up, but do not manage it. Terraform will never delete your zone.
+data "aws_route53_zone" "main" {
+  name = var.zone_name
+}
+
+resource "aws_acm_certificate" "main" {
+  domain_name       = var.domain
+  validation_method = "DNS"
+
+  # When the address changes, make the new certificate before removing the old one.
+  lifecycle {
+    create_before_destroy = true
+  }
+}
+
+# ACM asks for a DNS record that proves you control the name.
+resource "aws_route53_record" "certificate_proof" {
+  for_each = {
+    for option in aws_acm_certificate.main.domain_validation_options : option.domain_name => option
+  }
+
+  zone_id         = data.aws_route53_zone.main.zone_id
+  name            = each.value.resource_record_name
+  type            = each.value.resource_record_type
+  records         = [each.value.resource_record_value]
+  ttl             = 60
+  allow_overwrite = true
+}
+
+# This makes nothing. It waits until the certificate is Issued.
+resource "aws_acm_certificate_validation" "main" {
+  certificate_arn         = aws_acm_certificate.main.arn
+  validation_record_fqdns = [for record in aws_route53_record.certificate_proof : record.fqdn]
+}
+
+resource "aws_route53_record" "site" {
+  zone_id = data.aws_route53_zone.main.zone_id
+  name    = var.domain
+  type    = "A"
+
+  alias {
+    name                   = aws_lb.main.dns_name
+    zone_id                = aws_lb.main.zone_id
+    evaluate_target_health = false
+  }
+}
