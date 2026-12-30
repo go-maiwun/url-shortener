@@ -2,7 +2,7 @@
 
 ![Architecture for lab 3](architecture.png)
 
-> **How you build it:** with Terraform, through pull requests, as in labs 2g and 2h. The folder `terraform/lab-3` and the step-by-step guide are not ready yet. Read this page now to understand the design.
+> **How you build it:** with Terraform, through pull requests, as in labs 2g and 2h. The code is in [`terraform/lab-3`](../../terraform/README.md). The step-by-step guide is being written.
 
 **Go deeper:** [Security](SECURITY.md) · [Networking](NETWORKING.md) · [Cost](COST.md) · [Well-Architected](WELL-ARCHITECTED.md)
 

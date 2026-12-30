@@ -1,0 +1,34 @@
+#!/bin/bash
+# Every new server runs this once, when it starts for the first time.
+# Terraform fills in the values written as a dollar sign and curly brackets.
+# It does the same job as deploy/user-data.sh, which you filled in by hand in lab 2b.
+set -euo pipefail
+
+install -d -m 700 /etc/shortener
+cat > /etc/shortener/app.env <<'END'
+BASE_URL=${base_url}
+AUTH_MODE=key
+CLASS_KEY=${class_key}
+DB_HOST=${db_host}
+DB_SECRET_ID=${db_secret_id}
+CACHE_URL=${cache_url}
+CACHE_TTL=${cache_ttl}
+AWS_REGION=${region}
+END
+chmod 600 /etc/shortener/app.env
+
+IMAGE=${image}
+REGISTRY=$(cut -d/ -f1 <<< "$IMAGE")
+
+# AWS can take a moment to be ready, so each step is retried.
+retry() { for _ in $(seq 10); do "$@" && return; sleep 10; done; echo "Gave up on: $*"; return 1; }
+sign_in() { aws ecr get-login-password --region ${region} | docker login --username AWS --password-stdin "$REGISTRY"; }
+
+retry dnf install -y -q docker
+systemctl enable --now docker
+retry sign_in
+retry docker pull -q "$IMAGE"
+docker run -d --name app --restart unless-stopped -p 8000:8000 --env-file /etc/shortener/app.env \
+  --log-driver awslogs --log-opt awslogs-region=${region} \
+  --log-opt awslogs-group=${log_group} --log-opt mode=non-blocking "$IMAGE"
+echo "The app is starting on port 8000"

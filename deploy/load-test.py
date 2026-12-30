@@ -1,0 +1,121 @@
+#!/usr/bin/env python3
+"""Sends your site a steady stream of visitors, and shows who answered: the cache or the database.
+
+Run it in CloudShell. It only opens links, and changes nothing except their click counts.
+Test only a site that is yours.
+
+    ./deploy/load-test.py maria.example.com CODE             one popular link
+    ./deploy/load-test.py maria.example.com random           codes that do not exist
+    ./deploy/load-test.py maria.example.com CODE 60 200      60 seconds, 200 visits a second
+
+Without numbers, it sends 1000 visits a second for 180 seconds.
+"""
+import http.client
+import json
+import secrets
+import statistics
+import string
+import subprocess
+import sys
+import threading
+import time
+from collections import Counter
+from datetime import datetime, timedelta, timezone
+
+THREADS = 40
+LETTERS = string.ascii_letters + string.digits
+
+
+def visitor(number, site, code, rate, start, seconds, results):
+    """One thread. Its visits are spread evenly, so together the threads reach the chosen rate."""
+    connection = None
+    for visit in range(int(rate * seconds / THREADS)):
+        due = start + (visit * THREADS + number) / rate
+        if due - time.monotonic() > 0:
+            time.sleep(due - time.monotonic())
+        elif time.monotonic() > start + seconds:
+            return                                  # too slow to keep up, so stop on time
+        path = "".join(secrets.choice(LETTERS) for _ in range(7)) if code == "random" else code
+        began = time.monotonic()
+        try:
+            connection = connection or http.client.HTTPSConnection(site, timeout=10)
+            connection.request("GET", f"/{path}")
+            reply = connection.getresponse()
+            reply.read()
+            results.append((time.monotonic() - began, reply.status, reply.getheader("X-Cache-Status")))
+        except (OSError, http.client.HTTPException):
+            connection = None                       # open a new connection for the next visit
+            results.append((time.monotonic() - began, "no answer", None))
+
+
+def database_cpu(began, ended):
+    """Ask CloudWatch how busy the database was. It reports one number a minute, a little late."""
+    print("\nWaiting two minutes for CloudWatch to report how busy the database was...", flush=True)
+    time.sleep(120)
+    # Only whole minutes inside the test count. The first one also holds the quiet time before it.
+    first = (began + timedelta(minutes=1)).replace(second=0, microsecond=0)
+    last = ended.replace(second=0, microsecond=0)
+    answer = subprocess.run(
+        ["aws", "cloudwatch", "get-metric-statistics", "--namespace", "AWS/RDS",
+         "--metric-name", "CPUUtilization", "--dimensions", "Name=DBInstanceIdentifier,Value=shortener-db",
+         "--start-time", first.isoformat(), "--end-time", last.isoformat(),
+         "--period", "60", "--statistics", "Average", "--region", "us-east-1", "--output", "json"],
+        capture_output=True, text=True)
+    if answer.returncode:
+        return "could not ask CloudWatch. Look at CPUUtilization of shortener-db yourself"
+    points = [point["Average"] for point in json.loads(answer.stdout)["Datapoints"]]
+    if not points:
+        return "no numbers yet. The test must last at least 120 seconds"
+    return f"{statistics.mean(points):.0f}% on average, {max(points):.0f}% at most"
+
+
+def main():
+    if len(sys.argv) < 3:
+        sys.exit(__doc__)
+    site = sys.argv[1].removeprefix("https://").strip("/")
+    code = sys.argv[2]
+    seconds = int(sys.argv[3]) if len(sys.argv) > 3 else 180
+    rate = int(sys.argv[4]) if len(sys.argv) > 4 else 1000
+
+    if code != "random":                            # a typing mistake would test the wrong thing
+        check = http.client.HTTPSConnection(site, timeout=10)
+        check.request("HEAD", f"/{code}")
+        status = check.getresponse().status
+        if status != 302:
+            sys.exit(f"https://{site}/{code} answered {status}, not 302. Check the address and the code.")
+
+    print(f"Sending {rate} visits a second to {site} for {seconds} seconds...", flush=True)
+    results, start, began = [], time.monotonic(), datetime.now(timezone.utc)
+    threads = [threading.Thread(target=visitor, args=(n, site, code, rate, start, seconds, results))
+               for n in range(THREADS)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+    took, ended = time.monotonic() - start, datetime.now(timezone.utc)
+
+    times = sorted(1000 * t for t, _, _ in results)
+    answers = Counter(status for _, status, _ in results)
+    cache = Counter(answer for _, _, answer in results if answer)
+    print(f"\nVisits              {len(results):,} ({len(results) / took:.0f} a second)")
+    print("Answers             " + ", ".join(f"{status}: {n:,}" for status, n in answers.most_common()))
+    print(f"Half were faster    {times[len(times) // 2]:.0f} ms")
+    print(f"95% were faster     {times[int(len(times) * 0.95)]:.0f} ms")
+    if code == "random":
+        print("Asked the database  every visit, because these codes do not exist")
+    else:
+        asked = sum(n for answer, n in cache.items() if answer != "HIT")
+        print("Cache               " + ", ".join(f"{answer}: {n:,}" for answer, n in cache.most_common()))
+        print(f"Asked the database  {asked:,} times ({100 * asked / max(1, sum(cache.values())):.1f}% of visits)")
+    if seconds >= 120:
+        print("Database CPU        " + database_cpu(began, ended))
+    if len(results) < 0.9 * rate * seconds:
+        print("\nThe test could not keep up. Try again with fewer visits a second, such as:"
+              f"\n  ./deploy/load-test.py {site} {code} {seconds} {rate // 2}")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except KeyboardInterrupt:
+        sys.exit("\nStopped.")

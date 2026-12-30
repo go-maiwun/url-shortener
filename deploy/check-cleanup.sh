@@ -30,6 +30,8 @@ look "Database snapshots" rds describe-db-snapshots --query "DBSnapshots[?starts
 look "Kept database backups" rds describe-db-instance-automated-backups --query "DBInstanceAutomatedBackups[?starts_with(DBInstanceIdentifier,'shortener')].DBInstanceIdentifier"
 look "Database subnet groups" rds describe-db-subnet-groups --query "DBSubnetGroups[?starts_with(DBSubnetGroupName,'shortener')].DBSubnetGroupName"
 look "Database secrets" secretsmanager list-secrets --query "SecretList[?starts_with(Name,'rds')].Name"
+look "Caches" elasticache describe-replication-groups --query "ReplicationGroups[?starts_with(ReplicationGroupId,'shortener')].[ReplicationGroupId,Status]"
+look "Cache subnet groups" elasticache describe-cache-subnet-groups --query "CacheSubnetGroups[?starts_with(CacheSubnetGroupName,'shortener')].CacheSubnetGroupName"
 look "Alarms" cloudwatch describe-alarms --alarm-name-prefix shortener --query "MetricAlarms[].AlarmName"
 look "SNS topics" sns list-topics --query "Topics[?contains(TopicArn,':shortener')].TopicArn"
 look "Log groups" logs describe-log-groups --log-group-name-prefix shortener --query "logGroups[].logGroupName"

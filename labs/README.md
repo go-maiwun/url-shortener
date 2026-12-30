@@ -10,7 +10,7 @@ The app never changes. Each lab changes what runs around it, to fix a problem yo
 
 Your instructor gives you a step-by-step guide for each lab. The pages here explain **why**. The guides tell you **how**.
 
-**Labs 3 to 5 are for reading for now.** Their pages describe the design. Their Terraform folders and guides are added one lab at a time.
+**Labs 4 and 5 are for reading for now.** Their Terraform folders and guides are added one lab at a time. Lab 3 has its folder, and its guide is being written.
 
 | Lab | Problem it solves | New services |
 |---|---|---|

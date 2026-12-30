@@ -23,6 +23,8 @@ Each script starts with a note that says what it does and how to run it. Run the
 | Script | Where it runs | What it does |
 |---|---|---|
 | `create-state-bucket.sh` | Your computer, once | Makes the private bucket that holds Terraform's state |
+| `load-test.py` | CloudShell | From lab 3: sends your own site many visits, and shows how much work the database had |
+| `change-link.sh` | CloudShell | Lab 3b: corrects a link in the database without telling the cache |
 
 ## Every lab
 

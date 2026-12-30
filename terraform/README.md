@@ -9,11 +9,12 @@ From lab 2d on, you describe AWS in files, and Terraform builds it.
 | Folder | What it is | When you delete it from AWS |
 |---|---|---|
 | `lab-2/` | The complete lab 2 system | After every class |
+| `lab-3/` | Lab 2, plus a cache. The new parts are in `cache.tf` | After every class |
 | `pipeline/` | Lets your GitHub repository sign in to AWS ([read more](pipeline/README.md)) | Never, until the course is over |
 | `app-version.txt` | One line: which version of the app the servers run ([how to release](pipeline/README.md)) | |
 | `mine/` | Your own work from labs 2d to 2f. You create it, and it is not in the course repository | After every class |
 
-**Each lab has a folder that is complete by itself.** Folders for labs 3 to 5 are added one lab at a time, and follow the same pattern. To see exactly what a lab adds, compare two folders.
+**Each lab has a folder that is complete by itself.** Folders for labs 4 and 5 will be added later, and follow the same pattern. To see exactly what a lab adds, compare two folders.
 
 **All labs share one state,** because they are the same system at different stages, and only one can run at a time. If lab 2 is running and you plan the next lab, Terraform shows only the difference.
 
@@ -31,6 +32,7 @@ From lab 2d on, you describe AWS in files, and Terraform builds it.
 | `servers.tf` | Launch template, Auto Scaling group and log group |
 | `dns.tf` | The certificate and your DNS records |
 | `alarms.tf` | The alarms, and the emails they send |
+| `cache.tf` | From lab 3: the cache, its security group and its alarms |
 | `outputs.tf` | Nothing. It shows useful values at the end |
 | `user-data.sh.tftpl` | The script that each new server runs |
 
