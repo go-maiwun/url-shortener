@@ -206,6 +206,7 @@ def test_other_refusals(start):
 def test_pages(start):
     c = start()
     assert c.get("/healthz").json() == {"status": "ok"}
+    assert c.get("/healthz").headers["x-app-version"] == "unknown"
     assert c.get("/").headers["location"] == "/app/index.html"
     assert "URL shortener" in c.get("/app/index.html").text
 

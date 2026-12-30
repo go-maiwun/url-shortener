@@ -32,7 +32,7 @@ This is the role `shortener-server`:
 | `AmazonEC2ContainerRegistryPullOnly` | Can download images but not change them |
 | `secretsmanager:GetSecretValue` | The ARN of this one secret |
 
-The temporary build server uses a **different role**, `shortener-builder`, which can push images but can't read the secret. If an app server is broken into, the attacker must not be able to replace the image that every server runs.
+In lab 2b, the temporary build server uses a **different role**, `shortener-builder`, which can push images but can't read the secret. If an app server is broken into, the attacker must not be able to replace the image that every server runs.
 
 ## Who can change the system
 
@@ -43,6 +43,7 @@ This table matters as much as the firewall rules. An attacker who can change the
 | You, in the console or with `aws login` | Everything | Your password and a second factor |
 | GitHub, on a pull request | Look at everything | The role `shortener-github-plan` trusts only pull requests in your repository |
 | GitHub, on `main` | Build and delete the lab | The role `shortener-github-apply` trusts only `main` in your repository |
+| GitHub, when it stores an image | Add images to one ECR repository | The role `shortener-github-image` trusts only `main`, and can do nothing else |
 | Anyone who can read the state bucket | Read the class key and details of everything | The bucket is private and encrypted |
 
 GitHub has **no stored password or access key**. It shows a signed identity each time, and AWS gives it a sign-in that soon ends. See [how it works](../../terraform/pipeline/README.md).
@@ -68,6 +69,7 @@ GitHub has **no stored password or access key**. It shows a signed identity each
 | Plain HTTP between load balancer and servers | Use HTTPS there if your rules require it |
 | The database certificate is not verified | Give the app the RDS certificate bundle and require verification |
 | Images are not checked for known weaknesses | Turn on ECR image scanning |
+| A stored version could be replaced by another image with the same name | Turn on **tag immutability** in ECR |
 | No request limits, and still one shared key | Lab 4 |
 
 ## Try it

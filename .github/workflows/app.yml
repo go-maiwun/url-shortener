@@ -1,0 +1,105 @@
+# Lab 2h: every change to the app is tested, built and started once.
+# After a merge to main, the finished image is stored in ECR under its own version.
+# Nothing is released here. Visitors get a new version only when terraform/app-version.txt changes.
+
+name: App
+
+on:
+  pull_request:
+    paths: &app-files
+      - "app/**"
+      - "static/**"
+      - "tests/**"
+      - "Dockerfile"
+      - "requirements*.txt"
+      - ".github/workflows/app.yml"
+  push:
+    branches: [main]
+    paths: *app-files
+
+permissions:
+  contents: read # download the code
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  app:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write # sign in to AWS without a password, after a merge
+
+    # A real database and a real cache, only for the tests. They disappear with this computer.
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: shortener
+          POSTGRES_PASSWORD: shortener
+          POSTGRES_DB: shortener
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U shortener" --health-interval 5s --health-retries 10
+      cache:
+        image: valkey/valkey:8-alpine
+        ports: ["6379:6379"]
+        options: --health-cmd "valkey-cli ping" --health-interval 5s --health-retries 10
+
+    steps:
+      - name: Download the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Install the libraries
+        run: pip install -q -r requirements-dev.txt
+
+      - name: Test the app
+        run: python -m pytest -q
+
+      # The version is the start of the commit's ID, so you can always find the code that made it.
+      - name: Build the image
+        run: |
+          echo "VERSION=${GITHUB_SHA::7}" >> "$GITHUB_ENV"
+          docker build -q -t "app:${GITHUB_SHA::7}" --build-arg "VERSION=${GITHUB_SHA::7}" .
+
+      # An image can build well and still not start, so start it once and ask it something.
+      - name: Start the image
+        run: |
+          docker run -d --name try --network host -e CLASS_KEY=only-for-this-test -e DB_PASSWORD=shortener "app:$VERSION"
+          for _ in $(seq 20); do curl -fsS -o /dev/null http://localhost:8000/healthz 2>/dev/null && break; sleep 1; done
+          curl -fsSI http://localhost:8000/healthz | grep -i "x-app-version: $VERSION" || { docker logs try; exit 1; }
+
+      - name: Sign in to AWS
+        if: github.ref == 'refs/heads/main' && vars.DOMAIN != ''
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/shortener-github-image
+          aws-region: us-east-1
+
+      - name: Store the image
+        if: github.ref == 'refs/heads/main' && vars.DOMAIN != ''
+        env:
+          REGISTRY: ${{ secrets.AWS_ACCOUNT_ID }}.dkr.ecr.us-east-1.amazonaws.com
+        run: |
+          IMAGE=$REGISTRY/url-shortener:$VERSION
+          if aws ecr describe-images --repository-name url-shortener --image-ids "imageTag=$VERSION" >/dev/null 2>&1; then
+            echo "This version is already stored"
+          else
+            aws ecr get-login-password | docker login --username AWS --password-stdin "$REGISTRY"
+            docker tag "app:$VERSION" "$IMAGE"
+            docker push -q "$IMAGE"
+          fi
+          {
+            echo "### Version $VERSION is ready"
+            echo "Nobody sees it yet. To release it, put this in \`terraform/app-version.txt\` and open a pull request:"
+            echo '```'; echo "$VERSION"; echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

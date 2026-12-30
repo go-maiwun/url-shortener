@@ -10,6 +10,7 @@ From lab 2d on, you describe AWS in files, and Terraform builds it.
 |---|---|---|
 | `lab-2/` | The complete lab 2 system | After every class |
 | `pipeline/` | Lets your GitHub repository sign in to AWS ([read more](pipeline/README.md)) | Never, until the course is over |
+| `app-version.txt` | One line: which version of the app the servers run ([how to release](pipeline/README.md)) | |
 | `mine/` | Your own work from labs 2d to 2f. You create it, and it is not in the course repository | After every class |
 
 **Each lab has a folder that is complete by itself.** Folders for labs 3 to 5 follow the same pattern. To see exactly what a lab adds, compare two folders.
@@ -57,7 +58,7 @@ When you finish for the day, `terraform destroy` deletes all of it, **including 
 
 ## Use it through GitHub (from lab 2g)
 
-GitHub Actions runs the same commands for you, and somebody can read the plan before anything changes. See [Let GitHub run Terraform](pipeline/README.md). **From then on, stop running `apply` on your own computer.** Two places that change the same system get in each other's way.
+GitHub Actions runs the same commands for you, and somebody can read the plan before anything changes. See [Let GitHub build and deploy](pipeline/README.md). **From then on, stop running `apply` on your own computer.** Two places that change the same system get in each other's way.
 
 ## Five rules
 

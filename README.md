@@ -11,7 +11,7 @@ A small Python app for learning AWS. The same code runs in all five labs in the 
 - **Health check:** `GET /healthz`
 - **Web page:** `/app/index.html`
 
-Every reply from the app has `X-Instance-Id` and `X-Zone` headers. Links also have `X-Cache-Status`: `HIT`, `MISS`, `OFF`, or `ERROR` if the cache can't be reached.
+Every reply from the app has `X-Instance-Id`, `X-Zone` and `X-App-Version` headers. Links also have `X-Cache-Status`: `HIT`, `MISS`, `OFF`, or `ERROR` if the cache can't be reached.
 
 ## Run it on your computer
 
@@ -69,6 +69,7 @@ The app creates its Postgres table when it starts.
 | 1, 2a to 2c | By hand in the AWS console, with help from the scripts |
 | 2d to 2f | The same lab 2, with [Terraform](terraform/README.md) on your own computer |
 | 2g and later | With Terraform, run by GitHub Actions |
+| 2h and later | New versions of the app are also tested, built and released through GitHub |
 
 ## The course repository, and yours
 
@@ -82,11 +83,11 @@ To bring new course files into your copy later, run this in your copy. The first
 ```bash
 git remote add course GITHUB-ADDRESS-OF-THIS-REPOSITORY
 git switch main && git pull && git switch -c course-update
-git fetch course && git archive course/main | tar x
+git fetch course && git archive course/main | tar x --exclude=terraform/app-version.txt
 git status
 ```
 
-Read what changed, then commit it and open a pull request. **It replaces course files that you edited,** but not files that only you have.
+Read what changed, then commit it and open a pull request. The command leaves out `app-version.txt`, so you keep running your own version of the app. **It replaces course files that you edited,** but not files that only you have.
 
 ## Read the code
 

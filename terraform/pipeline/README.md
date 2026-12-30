@@ -1,12 +1,12 @@
-# Let GitHub run Terraform
+# Let GitHub build and deploy
 
-In lab 2g, GitHub Actions takes over the job of running Terraform. This small project tells your AWS account to trust **one** GitHub repository. You run it once, by hand, and keep it.
+In lab 2g, GitHub Actions takes over the job of running Terraform. In lab 2h, it also tests, builds and stores new versions of the app. This small project tells your AWS account to trust **one** GitHub repository. You run it once, by hand, and keep it.
 
 There is no password and no access key. Each time a workflow runs, GitHub shows a signed identity, and AWS gives it a temporary sign-in.
 
 ![A pull request runs the plan with a role that can only look. After you merge, you choose apply, which uses a role that may build.](delivery.png)
 
-## The three workflows
+## The four workflows
 
 They are in `.github/workflows/`.
 
@@ -15,15 +15,29 @@ They are in `.github/workflows/`.
 | **Hello** | You | Prints the identity of your repository. It does not touch AWS |
 | **Terraform plan** | A pull request that changes a `terraform/lab-` folder | Writes the plan on the pull request |
 | **Terraform run** | You, from the `main` branch | Plans, applies or destroys |
+| **App** | A pull request or a merge that changes the app | Tests the app, builds the image and starts it once. After a merge, stores it in ECR |
 
-The two Terraform workflows do nothing until the variable `DOMAIN` exists, so they stay quiet in the public course repository.
+Until the variable `DOMAIN` exists, the two Terraform workflows do nothing, and **App** only tests and builds. So the public course repository never touches AWS.
 
-## The two roles
+## The three roles
 
 | Role | Who can use it | What it can do |
 |---|---|---|
 | `shortener-github-plan` | Pull requests in your repository | Read only |
 | `shortener-github-apply` | The `main` branch of your repository | Build and delete, but not change its own permissions |
+| `shortener-github-image` | The `main` branch of your repository | Store images in the `url-shortener` repository, and nothing else |
+
+## Release a new version of the app
+
+![You change the app, and the App workflow stores a new version. You change app-version.txt to release it. You undo that change to roll back.](release.png)
+
+The file [`terraform/app-version.txt`](../app-version.txt) holds one line: the version that the servers run.
+
+1. **Build:** merge a change to the app. The summary of the **App** run shows the new version, such as `a1b2c3d`.
+2. **Release:** put that version in `app-version.txt`, open a pull request, read the plan, merge, and start **Terraform run** with **apply**.
+3. **Roll back:** put the old version back in the same way. On GitHub, the **Revert** button on the merged pull request does it for you.
+
+`latest` is the image that you built by hand in lab 2b. The pipeline never changes it.
 
 ## What GitHub needs to know
 
@@ -42,7 +56,7 @@ In your **private** repository, under **Settings**, **Secrets and variables**, *
 
 1. Run the **Hello** workflow, and copy the line that it prints.
 2. In this folder, copy `terraform.tfvars.example` to `terraform.tfvars`, and replace the example with your line.
-3. Run `terraform init -backend-config=../backend.hcl`, then `terraform apply`. It adds 6 resources.
+3. Run `terraform init -backend-config=../backend.hcl`, then `terraform apply`. It adds 8 resources. It needs the ECR repository from lab 2b.
 4. Add the values above to GitHub.
 
 If your account already has a GitHub identity provider, AWS refuses a second one. Bring in the one you have, and apply again:

@@ -9,10 +9,11 @@ locals {
   server_role    = "arn:aws:iam::${local.account}:role/shortener-server"
   server_profile = "arn:aws:iam::${local.account}:instance-profile/shortener-server"
 
-  # Two roles. The last part of the identity says what GitHub was doing at that moment.
+  # Three roles. The last part of the identity says what GitHub was doing at that moment.
   roles = {
     plan  = "pull_request"        # any pull request in your repository
     apply = "ref:refs/heads/main" # only code that was merged to main
+    image = "ref:refs/heads/main" # the same, but this role may only store app images (lab 2h)
   }
 }
 
@@ -26,7 +27,7 @@ resource "aws_iam_role" "github" {
   for_each = local.roles
 
   name        = "shortener-github-${each.key}"
-  description = "GitHub Actions: terraform ${each.key}"
+  description = "GitHub Actions: ${each.key}"
 
   # Who may use this role: only this repository, and only for this purpose.
   assume_role_policy = jsonencode({
@@ -109,6 +110,39 @@ resource "aws_iam_role_policy" "manage_server_role" {
         Action    = "iam:PassRole"
         Resource  = local.server_role
         Condition = { StringEquals = { "iam:PassedToService" = "ec2.amazonaws.com" } }
+      },
+    ]
+  })
+}
+
+# ---- Image: may store new versions of the app, and nothing else ----
+
+data "aws_ecr_repository" "app" {
+  name = "url-shortener"
+}
+
+resource "aws_iam_role_policy" "push_image" {
+  name = "push-image"
+  role = aws_iam_role.github["image"].name
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Sid      = "SignInToEcr"
+        Effect   = "Allow"
+        Action   = "ecr:GetAuthorizationToken"
+        Resource = "*" # AWS does not allow a narrower choice for this one
+      },
+      {
+        Sid    = "ThisRepositoryOnly"
+        Effect = "Allow"
+        Action = [
+          "ecr:BatchCheckLayerAvailability", "ecr:InitiateLayerUpload", "ecr:UploadLayerPart",
+          "ecr:CompleteLayerUpload", "ecr:PutImage", "ecr:BatchGetImage",
+          "ecr:GetDownloadUrlForLayer", "ecr:DescribeImages",
+        ]
+        Resource = data.aws_ecr_repository.app.arn
       },
     ]
   })

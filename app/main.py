@@ -76,7 +76,8 @@ app = FastAPI(title="URL shortener", lifespan=lifespan, docs_url=None, redoc_url
 
 
 class ServerHeaders:
-    """Adds X-Instance-Id and X-Zone to every reply, so you can see which server answered.
+    """Adds X-Instance-Id, X-Zone and X-App-Version to every reply, so you can see which
+    server answered, and which version of the app it runs.
 
     Try it: curl -sI https://YOUR-ADDRESS/healthz
     """
@@ -89,7 +90,8 @@ class ServerHeaders:
             if message["type"] == "http.response.start":
                 message["headers"] = [*message["headers"],
                                       (b"x-instance-id", app.state.instance.encode()),
-                                      (b"x-zone", app.state.zone.encode())]
+                                      (b"x-zone", app.state.zone.encode()),
+                                      (b"x-app-version", config.APP_VERSION.encode())]
             await send(message)
 
         await self.inner(scope, receive, send_with_headers if scope["type"] == "http" else send)

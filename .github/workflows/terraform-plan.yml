@@ -7,6 +7,7 @@ on:
   pull_request:
     paths:
       - "terraform/lab-*/**"
+      - "terraform/app-version.txt"
 
 permissions:
   id-token: write # sign in to AWS without a password

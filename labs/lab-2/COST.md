@@ -23,6 +23,8 @@ Leaving it on costs **about $109 a month**. Running it only for a 3-hour class c
 
 Terraform and its state bucket add almost nothing. GitHub Actions is free at this size: a private repository on a free plan includes 2,000 minutes a month, and one build of the lab takes about 15.
 
+Each version of the app stays in ECR until you delete it. Ten versions cost only a few cents a month.
+
 ECR storage ($0.10 per gigabyte a month) and logs add a few cents at this size. The ACM certificate is free.
 
 Without the standby database, the total is **about $95 a month**. You build the lab that way first, and add the standby last if your account allows it.

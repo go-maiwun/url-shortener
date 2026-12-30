@@ -19,9 +19,9 @@ The [AWS Well-Architected Framework](https://docs.aws.amazon.com/wellarchitected
 
 ### Operational excellence: Good
 
-Failed servers are replaced automatically, and alarms email you about unhealthy servers, errors and the database. The whole design is code, so it can be reviewed, repeated and rebuilt. Changes go through a pull request that shows the plan first.
+Failed servers are replaced automatically, and alarms email you about unhealthy servers, errors and the database. The whole design is code, so it can be reviewed, repeated and rebuilt. Changes go through a pull request that shows the plan first, and the app is tested before it is stored. A bad version can be rolled back with one line.
 
-This rating is for the design **after lab 2g**. Built by hand, as in lab 2c, we would rate it **Fair**.
+This rating is for the design **after lab 2h**. Built by hand, as in lab 2c, we would rate it **Fair**.
 
 **Next step:** Require a second person to approve every change. Watch for changes made outside Terraform.
 

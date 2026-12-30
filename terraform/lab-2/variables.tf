@@ -48,9 +48,3 @@ variable "database_standby" {
   type        = bool
   default     = false
 }
-
-variable "image_tag" {
-  description = "Which version of the app image to run"
-  type        = string
-  default     = "latest"
-}

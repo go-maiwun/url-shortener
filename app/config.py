@@ -17,6 +17,8 @@ def _env(name, default=""):
 # The public address of the site, used to build short links.
 BASE_URL = _env("BASE_URL").rstrip("/")            # e.g. https://maria.example.com
 AWS_REGION = _env("AWS_REGION", "us-east-1")
+# Which version of the app this is. The pipeline writes it into the image when it builds it (lab 2h).
+APP_VERSION = _env("APP_VERSION", "unknown")
 
 # ---- Where links are saved: "postgres" (labs 1 to 4) or "dynamodb" (lab 5) ----
 STORAGE = _env("STORAGE", "postgres")

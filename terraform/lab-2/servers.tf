@@ -1,8 +1,20 @@
 # Lab 2c: the servers, and the group that keeps them running.
 
-# The repository and its image are kept between classes, so Terraform only looks them up.
+# Which version of the app to run. Every lab reads it from the same small file.
+# To release or roll back, change that file. "latest" is the image that you built by hand in lab 2b.
+locals {
+  app_version = trimspace(file("${path.module}/../app-version.txt"))
+}
+
+# The repository and its images are kept between classes, so Terraform only looks them up.
 data "aws_ecr_repository" "app" {
   name = "url-shortener"
+}
+
+# If this version does not exist, the plan stops here, before any server is replaced.
+data "aws_ecr_image" "app" {
+  repository_name = data.aws_ecr_repository.app.name
+  image_tag       = local.app_version
 }
 
 # The app's logs. Without this, they would be kept forever.
@@ -44,7 +56,7 @@ resource "aws_launch_template" "app" {
   # Runs once, when a server starts for the first time.
   user_data = base64encode(templatefile("${path.module}/user-data.sh.tftpl", {
     region       = var.region
-    image        = "${data.aws_ecr_repository.app.repository_url}:${var.image_tag}"
+    image        = "${data.aws_ecr_repository.app.repository_url}:${data.aws_ecr_image.app.image_tag}"
     log_group    = aws_cloudwatch_log_group.app.name
     base_url     = "https://${var.domain}"
     class_key    = var.class_key

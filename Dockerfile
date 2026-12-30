@@ -10,6 +10,9 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY app app
 COPY static static
 COPY local local
+# The version, which the app shows in every reply. It is near the end, because it changes every time.
+ARG VERSION=unknown
+ENV APP_VERSION=$VERSION
 # Run as an ordinary user, not as root.
 RUN useradd --system --no-create-home shortener
 USER shortener

@@ -23,8 +23,9 @@ You build this design **twice**: first by hand, so that you understand every par
 | 2e: The whole system | Everything else, with Terraform |
 | 2f: Living with it | Unwanted changes, a leaked key, and a full rebuild |
 | 2g: Infrastructure pipeline | GitHub runs Terraform, after somebody has read the plan |
+| 2h: App pipeline | GitHub tests and builds the app. You release a version, and roll it back |
 
-The code is in [`terraform/lab-2`](../../terraform/README.md), and the pipeline is explained in [Let GitHub run Terraform](../../terraform/pipeline/README.md).
+The code is in [`terraform/lab-2`](../../terraform/README.md), and the pipeline is explained in [Let GitHub build and deploy](../../terraform/pipeline/README.md).
 
 ## How a request travels
 
@@ -80,7 +81,8 @@ The code is in [`terraform/lab-2`](../../terraform/README.md), and the pipeline 
 - **What it is:** a private registry for Docker images.
 - **Why we use it:** servers now start by themselves, so nobody is there to build the app. You build the image once, and every server downloads the same copy.
 - **Who builds it:** a temporary **build server**. You launch it, build and push the image, and terminate it. It has its own IAM role, `shortener-builder`, because the servers that visitors reach must never be able to change the image.
-- **Remember:** to update the app, push a new image and then replace the servers.
+- **From lab 2h,** GitHub Actions does this job, and the build server is no longer needed. Every image gets its own version, so you can go back to an older one.
+- **Remember:** to update the app, store a new image and then replace the servers.
 
 ## New tools
 
@@ -99,6 +101,10 @@ These are not in the diagram, because no visitor ever reaches them.
 - **Remember:** it signs in to AWS with a temporary identity, so there is no key to steal. But whoever can merge to `main` can change your AWS account.
 
 ![How a change travels from a pull request to AWS](../../terraform/pipeline/delivery.png)
+
+The app has a pipeline of its own. It tests and builds every change, but **building is not releasing**. Visitors get a new version only when somebody changes one line, in a pull request:
+
+![How a new version of the app reaches visitors, and how to roll it back](../../terraform/pipeline/release.png)
 
 ## Services you already know
 
@@ -121,6 +127,7 @@ This design solves lab 1's problem and brings new ones:
 - There are many more parts to connect, watch and pay for.
 - One Terraform command can delete everything, and its state must be protected.
 - The pipeline is a new way into your AWS account.
+- Tests only catch the mistakes that somebody thought of.
 
 ## What this design does not solve
 
@@ -135,5 +142,6 @@ This design solves lab 1's problem and brings new ones:
 3. A server fails its health check. What does the load balancer do, and what does Auto Scaling do?
 4. `terraform plan` says "No changes". Can somebody still have opened a port in the console?
 5. Why does a pull request use a different role from an apply?
+6. A new version of the app is in ECR. Why don't visitors see it yet, and why is that a good thing?
 
 **Next:** [Lab 3](../lab-3/README.md) takes pressure off the database.
