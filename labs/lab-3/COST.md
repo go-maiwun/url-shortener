@@ -47,7 +47,7 @@ The cache has a fixed price per hour, however many requests it answers. That is 
 
 ## When you pause
 
-Delete the cache. You **can't stop** a cache node, only delete it. Nothing is lost, because it fills again from the database. Then follow the steps in [lab 2](../lab-2/COST.md).
+Destroy the lab with **Terraform run**, as in lab 2h. You **can't stop** a cache node, only delete it. Deleting the cache loses nothing, because it fills again from the database. Deleting the database loses your links.
 
 ## Questions
 

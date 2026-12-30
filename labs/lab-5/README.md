@@ -2,6 +2,8 @@
 
 ![Architecture for lab 5](architecture.png)
 
+> **How you build it:** with Terraform, through pull requests, as in labs 2g and 2h. The folder `terraform/lab-5` and the step-by-step guide are not ready yet. Read this page now to understand the design.
+
 **Go deeper:** [Security](SECURITY.md) · [Networking](NETWORKING.md) · [Cost](COST.md) · [Well-Architected](WELL-ARCHITECTED.md)
 
 **The question from lab 4:** the app does one thing most of the time: it takes a code and finds its address. Is a relational database the right tool for that?

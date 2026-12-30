@@ -54,6 +54,8 @@ From 1 February 2027, WAF charges $0.01 an hour for each protected resource, and
 
 ## When you pause
 
+The simplest way is to destroy the lab with **Terraform run**, as in lab 2h. Your links are lost. To keep some parts instead:
+
 1. Set the Auto Scaling group to zero. If Aurora's minimum is 0, it pauses after its idle time.
 2. Delete the NAT Gateway and release its address. Delete the load balancer and the cache.
 3. Remove WAF from CloudFront. You can keep CloudFront, S3 and Cognito: they cost almost nothing when idle.

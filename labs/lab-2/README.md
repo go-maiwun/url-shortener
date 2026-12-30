@@ -51,6 +51,10 @@ The code is in [`terraform/lab-2`](../../terraform/README.md), and the pipeline 
 - **How many:** we keep **two** running, in different zones. If one zone fails, the replacement can start in the third.
 - **Remember:** new servers are built from a **launch template**. It holds everything you chose by hand in lab 1: the image, server type, security group, IAM role and startup script. Nobody signs in to set them up, so no server should hold anything you can't afford to lose.
 
+Three services work together to repair a failure. You test this in lab 2c:
+
+![An app server stops working. The load balancer notices and stops sending visitors to it, Auto Scaling replaces it, and CloudWatch emails you.](self-repair.png)
+
 ### Amazon RDS: the managed database
 
 - **What it is:** a database that AWS runs for you. Ours is Postgres, the same as in lab 1.

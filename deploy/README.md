@@ -16,7 +16,7 @@ Each script starts with a note that says what it does and how to run it. Run the
 |---|---|---|
 | `check-network.sh` | CloudShell | Checks the VPC, subnets, routes and security groups, and names anything wrong |
 | `push-image.sh` | A temporary build server | Builds the app image and stores it in ECR. From lab 2h, GitHub does this |
-| `user-data.sh` | Every new server, by itself | Sets up a server. You fill in four values and paste it in the launch template |
+| `user-data.sh` | Every new server, by itself | Sets up a server. You fill in four values and paste it in the launch template. From lab 2d, Terraform has its own copy |
 
 ## Lab 2 with Terraform, and later labs
 

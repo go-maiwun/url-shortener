@@ -49,6 +49,8 @@ The servers, NAT Gateway and load balancer now make up almost the whole bill, an
 
 ## When you pause
 
+The simplest way is to destroy the lab with **Terraform run**, as in lab 2h. Your links are lost. To keep some parts instead:
+
 Set the Auto Scaling group to zero, delete the NAT Gateway (and release its address) and the load balancer, and remove WAF. You can keep the table, the gateway endpoint, CloudFront, S3 and Cognito.
 
 ## Questions

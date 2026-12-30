@@ -2,6 +2,8 @@
 
 ![Architecture for lab 3](architecture.png)
 
+> **How you build it:** with Terraform, through pull requests, as in labs 2g and 2h. The folder `terraform/lab-3` and the step-by-step guide are not ready yet. Read this page now to understand the design.
+
 **Go deeper:** [Security](SECURITY.md) · [Networking](NETWORKING.md) · [Cost](COST.md) · [Well-Architected](WELL-ARCHITECTED.md)
 
 **The problem from lab 2:** a URL shortener reads far more than it writes, and a few links get most of the visits. The database answers the same question again and again.
@@ -44,7 +46,7 @@ Watch the **database's CPU**, not only the response time. Finding one link in Po
 | RDS (Multi-AZ) | Stores every link. Now used for cache misses and all writes |
 | VPC, subnets, NAT Gateway | Keep servers, cache and database private, with a way out |
 | Security groups | A new one lets only the app servers reach the cache |
-| ECR | Holds the app image. The image itself does not change |
+| ECR | Holds the app image. You keep the version from lab 2h |
 | Secrets Manager | Holds the database password |
 | IAM | Gives servers permission to use other AWS services |
 | Systems Manager | Terminal access |

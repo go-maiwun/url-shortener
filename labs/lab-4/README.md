@@ -2,6 +2,8 @@
 
 ![Architecture for lab 4](architecture.png)
 
+> **How you build it:** with Terraform, through pull requests, as in labs 2g and 2h. The folder `terraform/lab-4` and the step-by-step guide are not ready yet. Read this page now to understand the design.
+
 **Go deeper:** [Security](SECURITY.md) · [Networking](NETWORKING.md) · [Cost](COST.md) · [Well-Architected](WELL-ARCHITECTED.md)
 
 **The problems from lab 3:** users far away wait longer, app servers waste time sending files that never change, and everyone shares one class key.

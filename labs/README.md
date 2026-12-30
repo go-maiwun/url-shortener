@@ -6,13 +6,38 @@ The app never changes. Each lab changes what runs around it, to fix a problem yo
 
 **How you build also changes.** Lab 1 and the first half of lab 2 are by hand. Then you build lab 2 again with [Terraform](../terraform/README.md), and a [pipeline](../terraform/pipeline/README.md) runs it from there on.
 
+![The course at a glance: labs 1 and 2a to 2c by hand, 2d to 2f with Terraform, 2g and 2h with pipelines, then labs 3 to 5 through pull requests. Below it: what you keep between classes.](course-map.png)
+
+Your instructor gives you a step-by-step guide for each lab. The pages here explain **why**. The guides tell you **how**.
+
+**Labs 3 to 5 are for reading for now.** Their pages describe the design. Their Terraform folders and guides are added one lab at a time.
+
 | Lab | Problem it solves | New services |
 |---|---|---|
 | [1. One server](lab-1/README.md) | Get a working site online, look after it, and recover it | EC2, EBS, VPC, Route 53, IAM, Systems Manager, CloudWatch, SNS, Data Lifecycle Manager |
-| [2. Load balancer and RDS](lab-2/README.md) | One failed server takes everything down | Elastic Load Balancing, Auto Scaling, RDS, NAT Gateway, ACM, Secrets Manager, ECR |
+| [2. Load balancer and RDS](lab-2/README.md) | One failed server takes everything down | Elastic Load Balancing, Auto Scaling, RDS, NAT Gateway, ACM, Secrets Manager, ECR. New tools: Terraform, GitHub Actions |
 | [3. Cache](lab-3/README.md) | Popular links overload the database | ElastiCache |
 | [4. CloudFront and Aurora](lab-4/README.md) | Distant users are slow, and there is no real sign-in | CloudFront, WAF, S3, Cognito, Aurora |
 | [5. DynamoDB](lab-5/README.md) | Do we need a relational database at all? | DynamoDB, VPC gateway endpoint |
+
+## The sessions
+
+Each session ends at a safe place to stop.
+
+| Session | What you do | How |
+|---|---|---|
+| 1a: Build it | One server, with your own address and HTTPS | By hand |
+| 1b: Run it | Logs, alarms and backups, and then you break it | By hand |
+| 1c: Bake it | Make a server image, and replace the server | By hand |
+| 1d: Recover it | Lose a whole Region, and come back in another one | By hand |
+| 2a: Network | VPC, subnets, routes and security groups | By hand |
+| 2b: Data and image | Database, app image and roles | By hand |
+| 2c: App | Load balancer, servers and alarms. Then **delete all of lab 2** | By hand |
+| 2d: First steps | The network again | Terraform |
+| 2e: The whole system | Everything else | Terraform |
+| 2f: Living with it | Unwanted changes, a leaked key, and a full rebuild | Terraform |
+| 2g: Infrastructure pipeline | GitHub runs Terraform, after a review | Pull requests |
+| 2h: App pipeline | Release a new version, and roll it back | Pull requests |
 
 ## Every solution brings a new challenge
 
