@@ -5,6 +5,7 @@
 name: App
 
 on:
+  workflow_dispatch: # or when somebody clicks "Run workflow", for example to build the first version
   pull_request:
     paths: &app-files
       - "app/**"
