@@ -2,7 +2,7 @@
 
 ![Architecture for lab 4](architecture.png)
 
-> **How you build it:** with the pipeline from lab 2g and the folder `terraform/lab-4`, in three sessions. **4a is ready.** The code for 4b and 4c is added later.
+> **How you build it:** with the pipeline from lab 2g and the folder `terraform/lab-4`, in three sessions. **4a and 4b are ready.** The code for 4c is added later.
 
 | Session | What changes | After it |
 |---|---|---|
@@ -10,7 +10,7 @@
 | **4b: A sign-in for everyone** | Cognito replaces the class key | You know who creates links |
 | **4c: A stronger database** | Aurora replaces RDS, and the links move with it | A reader can take over quickly |
 
-The picture above shows the end of 4c. [This one](after-lab-4a.png) shows the end of 4a.
+The picture above shows the end of 4c. These show the end of [4a](after-lab-4a.png) and [4b](after-lab-4b.png).
 
 **Go deeper:** [Security](SECURITY.md) · [Networking](NETWORKING.md) · [Cost](COST.md) · [Well-Architected](WELL-ARCHITECTED.md)
 
@@ -106,6 +106,7 @@ The numbers are an example, for one round trip of 200 ms. You measure your own i
 | A filter against attacks | It can also refuse real visitors, and your own tests |
 | A load balancer that nobody can reach | You can't open it directly either, when you look for a fault |
 | A page that needs no server | The page and the app are now released separately, and must fit together |
+| A sign-in for each person | A list of people to look after, and tokens that nobody can take back before they end |
 
 ## What this design does not solve
 

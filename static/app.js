@@ -23,6 +23,10 @@ async function api(path, options = {}) {
     showSignIn();
   }
   if (!reply.ok) {
+    // The load balancer refuses a bad token itself, and does not explain why. So we do.
+    if (reply.status === 401 && config.auth === "cognito") {
+      throw new Error("Your sign-in has expired. Please sign in again.");
+    }
     throw new Error(typeof body.detail === "string" ? body.detail
       : reply.status === 422 ? "Enter a full address that starts with http:// or https://"
       : `The server replied with an error (${reply.status})`);

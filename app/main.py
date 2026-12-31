@@ -134,8 +134,8 @@ async def home():
     return RedirectResponse("/app/index.html", 302)
 
 
-@app.post("/api/links", status_code=201, dependencies=[Depends(require_access)])
-async def create_link(link: NewLink, request: Request):
+@app.post("/api/links", status_code=201)
+async def create_link(link: NewLink, request: Request, who: str = Depends(require_access)):
     """Create a short link. require_access has already checked the class key or sign-in."""
     base = config.BASE_URL or str(request.base_url).rstrip("/")
     url = str(link.url)
@@ -147,6 +147,8 @@ async def create_link(link: NewLink, request: Request):
     for _ in range(5):
         code = "".join(secrets.choice(ALPHABET) for _ in range(CODE_LENGTH))
         if await app.state.store.create(code, url):
+            # Kept in CloudWatch, so that you can find out later who made a link.
+            log.info("created code=%s by=%s", code, who)
             return {"code": code, "short_url": f"{base}/{code}", "url": url}
     raise HTTPException(503, "Could not find a free code, please try again")
 

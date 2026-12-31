@@ -7,8 +7,7 @@ set -euo pipefail
 install -d -m 700 /etc/shortener
 cat > /etc/shortener/app.env <<'END'
 BASE_URL=${base_url}
-AUTH_MODE=key
-CLASS_KEY=${class_key}
+${auth_settings}
 DB_HOST=${db_host}
 DB_SECRET_ID=${db_secret_id}
 CACHE_URL=${cache_url}

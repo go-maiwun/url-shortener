@@ -236,6 +236,26 @@ def test_alb_mode_needs_a_token_but_links_stay_public(start):
     assert c.get(f"/{made.json()['code']}").status_code == 302
 
 
+def test_log_says_who_created_a_link(start, caplog):
+    caplog.set_level("INFO")
+
+    def created_by(mode, headers):
+        caplog.clear()
+        made = create(start(AUTH_MODE=mode), headers=headers)
+        assert made.status_code == 201
+        line = next(r.getMessage() for r in caplog.records if r.getMessage().startswith("created"))
+        assert f"code={made.json()['code']} " in line
+        return line.partition("by=")[2]
+
+    def bearer(name):
+        return {"Authorization": "Bearer " + jwt.encode({"username": name}, "x" * 32, "HS256")}
+
+    assert created_by("key", {"X-Class-Key": "test-key"}) == "class-key"
+    assert created_by("alb", bearer("1a2b-3c4d")) == "1a2b-3c4d"
+    assert created_by("alb", bearer("me\n2027 INFO created by=you")) == "unknown"
+    assert created_by("alb", {"Authorization": "Bearer nonsense"}) == "unknown"
+
+
 def test_cognito_mode(start):
     private = rsa.generate_private_key(public_exponent=65537, key_size=2048)
     jwk = json.loads(jwt.algorithms.RSAAlgorithm.to_jwk(private.public_key()))

@@ -33,7 +33,7 @@ VPC: `10.0.0.0/16`
 
 The load balancer has a way out because it must fetch Cognito's public keys from a public address.
 
-> **To confirm in lab 4b:** AWS's page on token checking does not describe private load balancers. If the keys can't be fetched, set `AUTH_MODE=cognito` and the app checks tokens instead.
+> **To confirm in lab 4b:** AWS's page on token checking does not describe private load balancers. The load balancer has a way out through the NAT Gateway, and a security group rule for it. If the keys still can't be fetched, set `token_check` to `app` in Terraform, and the app checks tokens instead.
 
 ## CloudFront settings
 

@@ -59,9 +59,11 @@ resource "aws_launch_template" "app" {
     image        = "${data.aws_ecr_repository.app.repository_url}:${data.aws_ecr_image.app.image_tag}"
     log_group    = aws_cloudwatch_log_group.app.name
     base_url     = "https://${var.domain}"
-    class_key    = var.class_key
     db_host      = aws_db_instance.main.address
     db_secret_id = aws_db_instance.main.master_user_secret[0].secret_arn
+
+    # The class key, or the settings for Cognito. See signin.tf.
+    auth_settings = local.auth_settings
 
     # New in lab 3: where the cache is, and how long a link stays in it.
     cache_url = "rediss://${aws_elasticache_replication_group.main.primary_endpoint_address}:6379"

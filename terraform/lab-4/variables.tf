@@ -70,3 +70,36 @@ variable "visits_per_minute" {
     error_message = "Use a whole number, 10 or more. WAF does not accept less."
   }
 }
+
+variable "sign_in" {
+  description = "How people prove that they may create links: key (one shared class key) or cognito (a personal sign-in). New in lab 4b"
+  type        = string
+  default     = "key"
+
+  validation {
+    condition     = contains(["key", "cognito"], var.sign_in)
+    error_message = "Use key or cognito."
+  }
+}
+
+variable "token_minutes" {
+  description = "How many minutes one sign-in works. We use 10, so that you can see it end. Cognito's own default is 60"
+  type        = number
+  default     = 10
+
+  validation {
+    condition     = var.token_minutes >= 5 && var.token_minutes <= 1440 && floor(var.token_minutes) == var.token_minutes
+    error_message = "Use a whole number from 5 to 1440."
+  }
+}
+
+variable "token_check" {
+  description = "Who checks the tokens: load-balancer, or app if the load balancer can't"
+  type        = string
+  default     = "load-balancer"
+
+  validation {
+    condition     = contains(["load-balancer", "app"], var.token_check)
+    error_message = "Use load-balancer or app."
+  }
+}

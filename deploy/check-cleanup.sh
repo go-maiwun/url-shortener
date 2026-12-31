@@ -36,6 +36,7 @@ look "CloudFront" cloudfront list-distributions --query "DistributionList.Items[
 look "CloudFront private connections" cloudfront list-vpc-origins --query "VpcOriginList.Items[?starts_with(Name,'shortener')].[Name,Status]"
 look "CloudFront S3 permissions" cloudfront list-origin-access-controls --query "OriginAccessControlList.Items[?starts_with(Name,'shortener')].Name"
 look "WAF" wafv2 list-web-acls --scope CLOUDFRONT --query "WebACLs[?starts_with(Name,'shortener')].Name"
+look "Cognito" cognito-idp list-user-pools --max-results 60 --query "UserPools[?Name=='shortener'].Id"
 look "Web page bucket" s3api list-buckets --query "Buckets[?starts_with(Name,'shortener-page')].Name"
 look "Alarms" cloudwatch describe-alarms --alarm-name-prefix shortener --query "MetricAlarms[].AlarmName"
 look "SNS topics" sns list-topics --query "Topics[?contains(TopicArn,':shortener')].TopicArn"

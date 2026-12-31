@@ -6,6 +6,7 @@ There are three ways to check, chosen by AUTH_MODE. See config.py for which lab 
 """
 import asyncio
 import hmac
+import re
 
 import jwt
 from fastapi import HTTPException, Request
@@ -28,8 +29,20 @@ def _check_token(token):
         raise jwt.InvalidTokenError("not an access token for this app")
 
 
+def _name_in(token):
+    """The person a token belongs to, for the log. Only call this AFTER the token was checked."""
+    try:
+        name = str(jwt.decode(token, options={"verify_signature": False}).get("username", ""))
+    except jwt.PyJWTError:
+        return "unknown"
+    # Only plain characters, so that nobody can write fake lines into the log.
+    return name if re.fullmatch(r"[\w.@+-]{1,128}", name) else "unknown"
+
+
 async def require_access(request: Request):
-    """Runs before every /api/ request. An error here stops the request."""
+    """Runs before every /api/ request. An error here stops the request.
+
+    Returns who is asking. With a shared key, nobody can know."""
     # Labs 1 to 3: compare the key that was sent with the one in the settings.
     if config.AUTH_MODE == "key":
         given = request.headers.get("x-class-key", "")
@@ -37,7 +50,7 @@ async def require_access(request: Request):
         # letter, and an attacker could measure that to guess the key bit by bit.
         if not hmac.compare_digest(given.encode(), config.CLASS_KEY.encode()):
             raise HTTPException(401, "Wrong or missing class key")
-        return
+        return "class-key"
 
     # Labs 4 and 5: the browser sends "Authorization: Bearer <token>".
     scheme, _, token = request.headers.get("authorization", "").partition(" ")
@@ -52,3 +65,4 @@ async def require_access(request: Request):
         except jwt.PyJWTError:
             raise HTTPException(401, "Your sign-in is not valid or has expired")
     # AUTH_MODE=alb: the load balancer rule on /api/* has already checked the token.
+    return _name_in(token)

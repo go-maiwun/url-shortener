@@ -10,7 +10,7 @@ The app never changes. Each lab changes what runs around it, to fix a problem yo
 
 Your instructor gives you a step-by-step guide for each lab. The pages here explain **why**. The guides tell you **how**.
 
-**Labs 4b, 4c and 5 are for reading for now.** Their code and guides are added one session at a time.
+**Labs 4c and 5 are for reading for now.** Their code and guides are added one session at a time.
 
 | Lab | Problem it solves | New services |
 |---|---|---|
@@ -41,6 +41,7 @@ Each session ends at a safe place to stop.
 | 3a: Add a cache | Measure the database, add a cache, and measure again | Pipeline |
 | 3b: Live with a cache | A wrong answer, a shorter memory, and a lost cache | Pull requests |
 | 4a: Move to the edge | Measure from far away, add CloudFront, WAF and S3, and measure again | Pipeline |
+| 4b: A sign-in for everyone | Replace the class key with Cognito, try false tokens, and disable an account | Pull requests |
 
 ## Every solution brings a new challenge
 

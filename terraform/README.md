@@ -15,7 +15,7 @@ From lab 2d on, you describe AWS in files, and Terraform builds it.
 | `app-version.txt` | One line: which version of the app the servers run ([how to release](pipeline/README.md)) | |
 | `mine/` | Your own work from labs 2d to 2f. You create it, and it is not in the course repository | After every class |
 
-**Each lab has a folder that is complete by itself.** Cognito and Aurora will be added to `lab-4/` in labs 4b and 4c. The folder for lab 5 comes later. To see exactly what a lab adds, compare two folders.
+**Each lab has a folder that is complete by itself.** Aurora will be added to `lab-4/` in lab 4c. The folder for lab 5 comes later. To see exactly what a lab adds, compare two folders.
 
 **All labs share one state,** because they are the same system at different stages, and only one can run at a time. If lab 2 is running and you plan the next lab, Terraform shows only the difference.
 
@@ -36,6 +36,7 @@ From lab 2d on, you describe AWS in files, and Terraform builds it.
 | `cache.tf` | From lab 3: the cache, its security group and its alarms |
 | `edge.tf` | From lab 4: CloudFront, WAF, and their alarms |
 | `page.tf` | From lab 4: the bucket for the web page, and the files in it |
+| `signin.tf` | From lab 4b: Cognito, and the token check on the load balancer. Nothing in it is built until `sign_in` says `cognito` |
 | `outputs.tf` | Nothing. It shows useful values at the end |
 | `user-data.sh.tftpl` | The script that each new server runs |
 

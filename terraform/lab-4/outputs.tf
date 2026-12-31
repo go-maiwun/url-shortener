@@ -29,3 +29,8 @@ output "cache" {
   description = "The cache endpoint, which only the app servers can reach"
   value       = aws_elasticache_replication_group.main.primary_endpoint_address
 }
+
+output "sign_in_page" {
+  description = "Cognito's sign-in page"
+  value       = local.cognito ? "https://${aws_cognito_user_pool_domain.main[0].domain}.auth.${var.region}.amazoncognito.com" : "Not used. People type the class key"
+}

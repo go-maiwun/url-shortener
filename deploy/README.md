@@ -26,6 +26,7 @@ Each script starts with a note that says what it does and how to run it. Run the
 | `load-test.py` | CloudShell | From lab 3: sends your own site many visits, and shows how much work the database had. In lab 4, WAF blocks it |
 | `change-link.sh` | CloudShell | Lab 3b: corrects a link in the database without telling the cache |
 | `check-cloudfront.sh` | CloudShell | A week before lab 4: checks that AWS lets your account use CloudFront |
+| `try-token.py` | CloudShell | Lab 4b: sends false tokens and your real one, and shows who refuses them |
 | `measure-distance.sh` | CloudShell, in a Region far away | Lab 4a: measures how long a distant visitor waits |
 
 ## Every lab

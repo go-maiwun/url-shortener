@@ -65,8 +65,13 @@ resource "aws_s3_object" "page" {
 resource "aws_s3_object" "config" {
   bucket        = aws_s3_bucket.page.id
   key           = "app/config.json"
-  source        = "${local.static}/config.json"
-  source_hash   = filemd5("${local.static}/config.json")
   content_type  = "application/json"
   cache_control = "no-cache"
+
+  # Terraform writes this file itself. It holds no secrets, because every visitor can read it.
+  content = jsonencode({
+    auth          = var.sign_in
+    clientId      = local.client_id
+    cognitoDomain = local.cognito ? "https://${aws_cognito_user_pool_domain.main[0].domain}.auth.${var.region}.amazoncognito.com" : ""
+  })
 }
