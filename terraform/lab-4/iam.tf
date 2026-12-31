@@ -26,7 +26,7 @@ resource "aws_iam_role_policy_attachment" "server" {
   policy_arn = "arn:aws:iam::aws:policy/${each.key}"
 }
 
-# Read one secret, not all of them.
+# Read the database password, and no other secret. While the links move, there are two databases.
 resource "aws_iam_role_policy" "read_database_secret" {
   name = "read-database-secret"
   role = aws_iam_role.server.name
@@ -36,7 +36,7 @@ resource "aws_iam_role_policy" "read_database_secret" {
     Statement = [{
       Effect   = "Allow"
       Action   = "secretsmanager:GetSecretValue"
-      Resource = aws_db_instance.main.master_user_secret[0].secret_arn
+      Resource = compact([local.rds_secret, local.aurora_secret])
     }]
   })
 }

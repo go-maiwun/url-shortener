@@ -51,6 +51,9 @@ class PostgresStore:
             user=config.DB_USER, password=self._password,
             min_size=1, max_size=config.DB_POOL_SIZE,
             timeout=5, command_timeout=5,          # seconds, so a stuck database can't hang us
+            # Lab 4c: accept only the writer. After a failover, the database's name can still lead
+            # to the old writer for a few seconds. It is a reader now, and it refuses new links.
+            target_session_attrs="read-write",
         )
         async with self.pool.acquire() as db, db.transaction():
             # The lock stops several instances creating the table at the same moment.

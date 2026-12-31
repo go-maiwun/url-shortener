@@ -33,7 +33,7 @@ VPC: `10.0.0.0/16`
 
 The load balancer has a way out because it must fetch Cognito's public keys from a public address.
 
-> **To confirm in lab 4b:** AWS's page on token checking does not describe private load balancers. The load balancer has a way out through the NAT Gateway, and a security group rule for it. If the keys still can't be fetched, set `token_check` to `app` in Terraform, and the app checks tokens instead.
+> **A private load balancer can check tokens.** AWS's page on token checking does not say so, but we tested it for this course, and it works. It needs both a way out through the NAT Gateway and a security group rule for it. If the keys can't be fetched, set `token_check` to `app` in Terraform, and the app checks the tokens instead.
 
 ## CloudFront settings
 
@@ -54,6 +54,12 @@ The load balancer has a way out because it must fetch Cognito's public keys from
 ## DNS
 
 Your name has alias records that point to the CloudFront distribution. CloudFront answers with the address of a location near the visitor.
+
+## The database's name
+
+The app never uses the address of a database computer. It uses the cluster's **writer endpoint**, a DNS name that always leads to the writer. After a failover, AWS changes what the name leads to.
+
+DNS answers are remembered for 5 seconds here, so for a moment the name can lead to the old writer. The app checks which one it has reached, and tries again if it is not the writer.
 
 ## Why distant visitors get faster
 

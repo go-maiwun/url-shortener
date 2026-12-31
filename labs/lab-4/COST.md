@@ -20,7 +20,7 @@
 | Aurora storage | 1 GB | monthly charge | $0.10 |
 | **Total** | | **$0.2361** | **about $175** |
 
-**Lab 4a and 4b cost less,** because Aurora comes last. With RDS and no standby in its place, the total is about $101 a month, or **about 14 cents an hour**.
+**Lab 4a and 4b cost less,** because Aurora comes last. With RDS and no standby in its place, the total is about $101 a month, or **about 14 cents an hour**. While the links move in lab 4c, both databases run, and it is about 26 cents.
 
 Leaving all of it on costs **about $175 a month**. Running it only for a 3-hour class costs **about $0.71** in hourly charges.
 
@@ -39,6 +39,8 @@ The load balancer is private now, so its three public addresses from lab 2 are g
 Aurora serverless charges per **ACU** (Aurora capacity unit), at $0.12 an hour. If you set the minimum to 0, it can pause and stop charging for capacity.
 
 But it pauses only when **nobody is connected**. Our app keeps connections open so that requests are fast. So Aurora **never pauses while the app servers run**, and it charges for at least 0.5 ACU on the writer and 0.5 on the reader.
+
+You can see it in CloudWatch: the metric `ServerlessDatabaseCapacity` of `shortener-aurora` never goes below 0.5.
 
 "Serverless" does not always mean "free when idle". Check what keeps it awake.
 
@@ -61,6 +63,10 @@ The simplest way is to destroy the lab with **Terraform run**, as in lab 2h. You
 1. Set the Auto Scaling group to zero. If Aurora's minimum is 0, it pauses after its idle time.
 2. Delete the NAT Gateway and release its address. Delete the load balancer and the cache.
 3. Remove WAF from CloudFront. You can keep CloudFront, S3 and Cognito: they cost almost nothing when idle.
+
+## Things that stay behind
+
+`terraform destroy` does not delete the snapshot `shortener-move`, because you made it by hand. A snapshot costs only cents a month, but it holds a copy of every link. Delete it when you no longer need it.
 
 ## Questions
 

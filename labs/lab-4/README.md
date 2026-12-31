@@ -2,7 +2,7 @@
 
 ![Architecture for lab 4](architecture.png)
 
-> **How you build it:** with the pipeline from lab 2g and the folder `terraform/lab-4`, in three sessions. **4a and 4b are ready.** The code for 4c is added later.
+> **How you build it:** with the pipeline from lab 2g and the folder `terraform/lab-4`, in three sessions.
 
 | Session | What changes | After it |
 |---|---|---|
@@ -81,6 +81,16 @@ The numbers are an example, for one round trip of 200 ms. You measure your own i
 - **Why we use it:** its storage keeps copies of the data across three Availability Zones and grows by itself. A **reader** in another zone shares that storage and can quickly take over from the **writer**.
 - **Remember:** unlike the RDS standby in lab 2, a reader can also answer queries. Our app uses only the writer, so here the reader is for failover.
 
+![The app always calls one name. When the writer in zone a fails, the reader in zone b becomes the writer, and the name follows. The shared storage does not move. Links in the cache keep working, and the others fail for some seconds.](failover.png)
+
+**The links move in small steps.** Aurora starts with a copy of the links, from a snapshot of RDS. One word in `variables.tf` says which step you are at, so each step can be reviewed, and you can stop in the middle:
+
+![Four steps: rds, copy, switch, aurora. First only RDS, then Aurora is built next to it from a snapshot, then the app uses Aurora, and at the end RDS is deleted.](move-to-aurora.png)
+
+**The app must know about failover too.** For some seconds after it, the database's name can still lead to the old writer, which is only a reader now. An app that keeps this connection can open links, but can't create any, until somebody restarts it. Ours accepts only the writer. See `target_session_attrs` in `app/storage.py`.
+
+![After a failover, a simple app stays connected to the old writer, which refuses new links. Our app hangs up and tries again, until it finds the new writer.](old-address.png)
+
 ## Services you already know
 
 | Service | Its job in this lab |
@@ -107,6 +117,8 @@ The numbers are an example, for one round trip of 200 ms. You measure your own i
 | A load balancer that nobody can reach | You can't open it directly either, when you look for a fault |
 | A page that needs no server | The page and the app are now released separately, and must fit together |
 | A sign-in for each person | A list of people to look after, and tokens that nobody can take back before they end |
+| A database that repairs itself in seconds | An app that must notice it, and the largest line on the bill, even with no visitors |
+| A move without a long break | Links made after the snapshot stay behind, unless you stop people from creating links first |
 
 ## What this design does not solve
 
@@ -119,5 +131,6 @@ The numbers are an example, for one round trip of 200 ms. You measure your own i
 1. Why must short links work without a sign-in, while `/api/*` requires one?
 2. What could an attacker do if the load balancer still had a public address?
 3. CloudFront does not keep copies of redirects. What does it still improve for someone opening a link from far away?
+4. The writer fails. Which links still open, and which do not? Why?
 
 **Next:** [Lab 5](../lab-5/README.md) asks whether we need a relational database at all.

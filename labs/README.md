@@ -10,7 +10,7 @@ The app never changes. Each lab changes what runs around it, to fix a problem yo
 
 Your instructor gives you a step-by-step guide for each lab. The pages here explain **why**. The guides tell you **how**.
 
-**Labs 4c and 5 are for reading for now.** Their code and guides are added one session at a time.
+**Lab 5 is for reading for now.** Its code and guides come next.
 
 | Lab | Problem it solves | New services |
 |---|---|---|
@@ -42,6 +42,7 @@ Each session ends at a safe place to stop.
 | 3b: Live with a cache | A wrong answer, a shorter memory, and a lost cache | Pull requests |
 | 4a: Move to the edge | Measure from far away, add CloudFront, WAF and S3, and measure again | Pipeline |
 | 4b: A sign-in for everyone | Replace the class key with Cognito, try false tokens, and disable an account | Pull requests |
+| 4c: A stronger database | Move the links to Aurora in small steps, then make the writer fail | Pull requests |
 
 ## Every solution brings a new challenge
 
@@ -53,7 +54,7 @@ No design is simply "better". Each one removes a problem and hands you another. 
 | 2 | Several servers and a managed database | Shared data, more parts to connect, and a much bigger bill |
 | 2, as code | Terraform and a pipeline. Anyone can rebuild and review the system | One command can delete everything, and the pipeline is a new way into your account |
 | 3 | A cache in front of the database | Two copies of the data. Which one is right, and what happens when the cache is down? |
-| 4 | Edge locations and a faster database | A problem can hide in many more places, and it costs the most |
+| 4 | Edge locations, a real sign-in, and a database that repairs itself | A problem can hide in many more places, and it costs the most |
 | 5 | A database with no servers to manage | You must know your questions before you design the table |
 
 When someone recommends a solution, ask: **what new problem will it give me, and is that one easier to live with?**

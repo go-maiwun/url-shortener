@@ -289,3 +289,23 @@ def test_cognito_mode(start):
     assert attempt(rsa.generate_private_key(public_exponent=65537, key_size=2048)) == 401
     assert create(c, headers={"Authorization": "Bearer nonsense"}).status_code == 401
     server.shutdown()
+
+
+def test_only_the_writer_is_accepted(start):
+    """After an Aurora failover, the name can still lead to the old writer, which is read-only now."""
+    c = start()
+    store = c.app.state.store
+
+    async def look():
+        async with store.pool.acquire() as db:
+            await db.execute(f'ALTER ROLE "{DB["DB_USER"]}" SET default_transaction_read_only = on')
+            try:
+                await type(store).open()
+                return "accepted"
+            except Exception as error:
+                return type(error).__name__
+            finally:
+                await db.execute(f'ALTER ROLE "{DB["DB_USER"]}" RESET default_transaction_read_only')
+
+    assert c.portal.call(look) == "TargetServerAttributeNotMatched"
+    assert create(c).status_code == 201            # and with the writer, everything works

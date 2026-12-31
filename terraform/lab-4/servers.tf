@@ -59,8 +59,8 @@ resource "aws_launch_template" "app" {
     image        = "${data.aws_ecr_repository.app.repository_url}:${data.aws_ecr_image.app.image_tag}"
     log_group    = aws_cloudwatch_log_group.app.name
     base_url     = "https://${var.domain}"
-    db_host      = aws_db_instance.main.address
-    db_secret_id = aws_db_instance.main.master_user_secret[0].secret_arn
+    db_host      = local.db_host # RDS or Aurora, see aurora.tf
+    db_secret_id = local.db_secret
 
     # The class key, or the settings for Cognito. See signin.tf.
     auth_settings = local.auth_settings
@@ -127,6 +127,7 @@ resource "aws_autoscaling_group" "app" {
     aws_vpc_security_group_ingress_rule.cache_from_app,
     aws_iam_role_policy_attachment.server,
     aws_iam_role_policy.read_database_secret,
+    aws_rds_cluster_instance.main,
     aws_lb_listener.https,
   ]
 }

@@ -103,3 +103,14 @@ variable "token_check" {
     error_message = "Use load-balancer or app."
   }
 }
+
+variable "database" {
+  description = "Which step of the move from RDS to Aurora you are at: rds, copy, switch or aurora. Go one step at a time. New in lab 4c, see aurora.tf"
+  type        = string
+  default     = "rds"
+
+  validation {
+    condition     = contains(["rds", "copy", "switch", "aurora"], var.database)
+    error_message = "Use rds, copy, switch or aurora."
+  }
+}

@@ -21,7 +21,7 @@ The [AWS Well-Architected Framework](https://docs.aws.amazon.com/wellarchitected
 
 Most parts are managed by AWS, so there is less to maintain. But there are many of them, and only the code makes a design like this possible to review and rebuild.
 
-Two new alarms report visitors who get errors from CloudFront, and many requests that WAF refuses.
+New alarms report visitors who get errors from CloudFront, many requests that WAF refuses, and an Aurora that can't grow any more.
 
 **Next step:** Make a dashboard that shows a request at every stage: CloudFront, load balancer, app and database.
 
@@ -33,7 +33,7 @@ Several layers of defense: WAF, a private load balancer, individual sign-ins and
 
 ### Reliability: Good
 
-Aurora keeps data in three zones, and a reader can take over. CloudFront absorbs sudden traffic. The single NAT Gateway and single Region remain.
+Aurora keeps data in three zones, and a reader can take over in less than a minute. You test this in lab 4c, because a failover that nobody tested is only a hope. CloudFront absorbs sudden traffic. The single NAT Gateway and single Region remain.
 
 **Next step:** Use one NAT Gateway per zone. Decide how much downtime is acceptable before you pay for a second Region.
 

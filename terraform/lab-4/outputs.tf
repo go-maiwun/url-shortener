@@ -21,8 +21,8 @@ output "cloudfront_id" {
 }
 
 output "database" {
-  description = "The database endpoint, which only the app servers can reach"
-  value       = aws_db_instance.main.address
+  description = "The database that the app uses, which only the app servers can reach"
+  value       = local.db_host
 }
 
 output "cache" {

@@ -52,6 +52,8 @@ resource "aws_cloudwatch_metric_alarm" "errors" {
 }
 
 resource "aws_cloudwatch_metric_alarm" "database_storage" {
+  count = local.has_rds ? 1 : 0
+
   alarm_name          = "shortener-db-storage"
   alarm_description   = "The database has less than 2 GB of space left."
   namespace           = "AWS/RDS"
@@ -63,7 +65,7 @@ resource "aws_cloudwatch_metric_alarm" "database_storage" {
   threshold           = 2000000000 # bytes
 
   dimensions = {
-    DBInstanceIdentifier = aws_db_instance.main.identifier
+    DBInstanceIdentifier = aws_db_instance.main[0].identifier
   }
 
   alarm_actions = [aws_sns_topic.alerts.arn]

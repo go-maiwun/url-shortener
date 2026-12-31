@@ -27,6 +27,8 @@ Each script starts with a note that says what it does and how to run it. Run the
 | `change-link.sh` | CloudShell | Lab 3b: corrects a link in the database without telling the cache |
 | `check-cloudfront.sh` | CloudShell | A week before lab 4: checks that AWS lets your account use CloudFront |
 | `try-token.py` | CloudShell | Lab 4b: sends false tokens and your real one, and shows who refuses them |
+| `check-database-version.sh` | CloudShell | Before lab 4c: checks that RDS and Aurora both offer the database version in our code |
+| `watch-failover.py` | CloudShell | Lab 4c: opens links once a second while the database fails over, and measures how long they fail |
 | `measure-distance.sh` | CloudShell, in a Region far away | Lab 4a: measures how long a distant visitor waits |
 
 ## Every lab
