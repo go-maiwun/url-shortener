@@ -24,7 +24,7 @@ The data subnets are no longer needed.
 | DynamoDB prefix list (`pl-...`) **(new)** | Gateway endpoint (`vpce-...`) |
 | `0.0.0.0/0` | NAT Gateway |
 
-A **prefix list** is a list of address ranges that AWS keeps up to date. Here it holds DynamoDB's public addresses in your region.
+A **prefix list** is a list of address ranges that AWS keeps up to date. Here it holds DynamoDB's public addresses in your Region.
 
 AWS uses the **most specific** matching route. DynamoDB's ranges are more specific than `0.0.0.0/0`, so this traffic uses the endpoint and not the NAT Gateway.
 
@@ -32,7 +32,7 @@ AWS uses the **most specific** matching route. DynamoDB's ranges are more specif
 
 - It is a **route**, not a device. It has no address in your subnet and no security group.
 - The app still uses DynamoDB's normal public name. DNS does not change.
-- It is regional. It reaches only tables in the same region as the VPC.
+- It is regional. It reaches only tables in the same Region as the VPC.
 - Attach it to the **right route table**. If you choose the wrong one, nothing breaks: traffic quietly uses the NAT Gateway, and you pay for it.
 
 ## Gateway and interface endpoints
@@ -51,7 +51,7 @@ ECR, CloudWatch and Systems Manager. With interface endpoints for these, plus an
 ## Limits of this design
 
 - The NAT Gateway is still in a single zone, but it matters less. Reading and writing links no longer depends on the public internet route.
-- The table is in one region. DynamoDB **global tables** can copy it to others.
+- The table is in one Region. DynamoDB **global tables** can copy it to others.
 
 ## Try it
 

@@ -51,4 +51,4 @@ The cache also protects the database when traffic suddenly rises. But this has t
    ```bash
    timeout 3 bash -c '</dev/tcp/CACHE-ENDPOINT/6379' && echo reachable || echo blocked
    ```
-2. If you removed `shortener-cache`'s only inbound rule, would visitors notice? Test it, and look at the cache column on the web page. Restart the app container first with `sudo docker restart app`, because security groups don't cut connections that are already open.
+2. If you removed `shortener-cache`'s only inbound rule, would visitors notice? Test it, and look at the cache column on the web page. Restart the app container first with `sudo docker restart app`, because security groups don't cut connections that are already open. Afterwards, start **Terraform run** with **apply**, and Terraform puts the rule back.

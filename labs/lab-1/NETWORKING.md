@@ -65,7 +65,7 @@ The server only knows its private address. The Internet Gateway translates betwe
 - The alarms watch the server from inside AWS. They would not notice a wrong DNS record or a closed port, because the server itself would look healthy.
 - One server in one zone. If the zone has a problem, the site is down.
 - Anyone can find the server's own address, because DNS points straight to it.
-- Visitors far from the region wait for every request to make the full trip.
+- Visitors far from the Region wait for every request to make the full trip.
 
 ## Try it
 

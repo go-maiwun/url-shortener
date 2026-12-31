@@ -55,14 +55,14 @@ Your name has alias records that point to the CloudFront distribution. CloudFron
 
 ## Why distant visitors get faster
 
-Starting an HTTPS connection takes several round trips. With CloudFront, those trips go to a nearby location, not to the region. CloudFront then reuses its own open connections to the region.
+Starting an HTTPS connection takes several round trips. With CloudFront, those trips go to a nearby location, not to the Region. CloudFront then reuses its own open connections to the Region.
 
-- **Web page files** are usually answered nearby, without contacting the region.
-- **Redirects** still go to the region once, because we count clicks.
+- **Web page files** are usually answered nearby, without contacting the Region.
+- **Redirects** still go to the Region once, because we count clicks.
 
 ## Limits of this design
 
-- The app and database are still in one region. If the region has a problem, short links stop.
+- The app and database are still in one Region. If the Region has a problem, short links stop.
 - The NAT Gateway is still in a single zone.
 
 ## Try it

@@ -2,7 +2,7 @@
 
 The [AWS Well-Architected Framework](https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html) looks at a design from six sides, called **pillars**. Here is how this lab's design rates if it had to run as a small public service, not only as a class exercise.
 
-> These ratings are **our own judgement, for learning**. AWS does not give scores like these. See [how the ratings work](../WELL-ARCHITECTED.md).
+> These ratings are **our own judgment, for learning**. AWS does not give scores like these. See [how the ratings work](../WELL-ARCHITECTED.md).
 
 ## Ratings
 
@@ -35,7 +35,7 @@ Much better: private subnets, a chain of security groups, and the password in Se
 
 A server, or the database primary, can fail and the site recovers by itself. This rating needs the standby database. Without it, the database is a single point of failure, and we would rate this **Fair**. The single NAT Gateway is a weak point, and everything is in one Region.
 
-**Next step:** Use one NAT Gateway per zone. Practise a database failover.
+**Next step:** Use one NAT Gateway per zone. Practice a database failover.
 
 ### Performance efficiency: Fair
 

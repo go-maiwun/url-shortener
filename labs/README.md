@@ -38,7 +38,7 @@ Each session ends at a safe place to stop.
 | 2f: Living with it | Unwanted changes, a leaked key, and a full rebuild | Terraform |
 | 2g: Infrastructure pipeline | GitHub runs Terraform, after a review | Pull requests |
 | 2h: App pipeline | Release a new version, and roll it back | Pull requests |
-| 3a: Add a cache | Measure the database, add a cache, and measure again | Pipelines |
+| 3a: Add a cache | Measure the database, add a cache, and measure again | Pipeline |
 | 3b: Live with a cache | A wrong answer, a shorter memory, and a lost cache | Pull requests |
 
 ## Every solution brings a new challenge
@@ -77,6 +77,8 @@ Each lab also has four shorter pages. Each ends with questions or exercises.
 |---|---|---|---|---|---|
 | **Per month, left on** | about $13 | about $109 | about $119 | about $175 | about $77 |
 | **Per 3-hour class** | about $0.05 | about $0.42 | about $0.46 | about $0.71 | about $0.31 |
+
+Labs 2 and 3 include the standby database here. It is optional, and off at first in Terraform. Without it, lab 2 costs about 13 cents an hour and lab 3 about 14.
 
 | Pillar | Lab 1 | Lab 2 | Lab 3 | Lab 4 | Lab 5 |
 |---|---|---|---|---|---|

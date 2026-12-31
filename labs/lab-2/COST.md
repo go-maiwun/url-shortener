@@ -27,7 +27,7 @@ Each version of the app stays in ECR until you delete it. Ten versions cost only
 
 ECR storage ($0.10 per gigabyte a month) and logs add a few cents at this size. The ACM certificate is free.
 
-Without the standby database, the total is **about $95 a month**. You build the lab that way first, and add the standby last if your account allows it.
+Without the standby database, the total is **about $95 a month**, or about 13 cents an hour. You build the lab that way first, and add the standby last if your account allows it.
 
 ## Look at where the money goes
 

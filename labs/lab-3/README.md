@@ -49,7 +49,7 @@ We sent 1,000 visits a second to one short link, for three minutes:
 | Route 53 and ACM | Your name and its certificate |
 | Elastic Load Balancing | Handles HTTPS and spreads requests across servers |
 | EC2 Auto Scaling | Keeps the servers running. The launch template now includes the cache address |
-| RDS | Stores every link. The standby from lab 2c is optional, and off at first. Now used for cache misses and all writes |
+| RDS | Stores every link. Now it is asked only on a cache miss, and for every write. The standby from lab 2c is optional, and off at first |
 | VPC, subnets, NAT Gateway | Keep servers, cache and database private, with a way out |
 | Security groups | A new one lets only the app servers reach the cache |
 | ECR | Holds the app image. You keep the version from lab 2h |
@@ -72,7 +72,7 @@ The cache is a second copy of your data. If a link is corrected in the database,
 
 ## What this design does not solve
 
-- Users far from the region still wait for every request to cross the world.
+- Users far from the Region still wait for every request to cross the world.
 - The app servers still send the web page's files, which never change.
 - One shared class key protects link creation. You can't tell who created what, or remove one person's access.
 

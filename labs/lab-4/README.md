@@ -36,7 +36,7 @@ CloudFront chooses where to send each request by its path:
 ### Amazon CloudFront: the worldwide front door
 
 - **What it is:** a content delivery network (CDN), with locations around the world.
-- **Why we use it:** each visitor connects to a nearby location. CloudFront keeps copies of the web page's files there and sends them immediately. Other requests travel to your region over AWS's own network.
+- **Why we use it:** each visitor connects to a nearby location. CloudFront keeps copies of the web page's files there and sends them immediately. Other requests travel to your Region over AWS's own network.
 - **Remember:** we tell CloudFront *not* to keep copies of redirects. If it did, clicks would not reach the app and could not be counted.
 - **VPC origin:** this feature lets CloudFront reach a load balancer in a private subnet. The load balancer no longer has a public address, so nobody can go around CloudFront.
 
@@ -69,7 +69,7 @@ CloudFront chooses where to send each request by its path:
 | Service | Its job in this lab |
 |---|---|
 | Route 53 | Points your name to CloudFront |
-| ACM | Provides the certificate for both CloudFront and the load balancer. CloudFront accepts only certificates from `us-east-1`, the region we use |
+| ACM | Provides the certificate for both CloudFront and the load balancer. CloudFront accepts only certificates from `us-east-1`, the Region we use |
 | Elastic Load Balancing | Now private. Checks tokens on `/api/*` and spreads requests |
 | EC2 Auto Scaling | Keeps the servers running |
 | ElastiCache | Answers most link look-ups |

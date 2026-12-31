@@ -2,7 +2,7 @@
 
 The [AWS Well-Architected Framework](https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html) looks at a design from six sides, called **pillars**. Here is how this lab's design rates if it had to run as a small public service, not only as a class exercise.
 
-> These ratings are **our own judgement, for learning**. AWS does not give scores like these. See [how the ratings work](../WELL-ARCHITECTED.md).
+> These ratings are **our own judgment, for learning**. AWS does not give scores like these. See [how the ratings work](../WELL-ARCHITECTED.md).
 
 ## Ratings
 
@@ -31,9 +31,9 @@ No database password exists. IAM limits each server to three actions on one tabl
 
 ### Reliability: Good
 
-DynamoDB spreads data across three zones without any setup. The single NAT Gateway and single region remain.
+DynamoDB spreads data across three zones without any setup. The single NAT Gateway and single Region remain.
 
-**Next step:** Turn on point-in-time recovery. If you need a second region, look at global tables.
+**Next step:** Turn on point-in-time recovery. If you need a second Region, look at global tables.
 
 ### Performance efficiency: Strong
 
@@ -43,7 +43,7 @@ Look-ups by key stay fast at almost any size, without a cache, and CloudFront is
 
 ### Cost optimization: Good
 
-The database costs almost nothing when idle and grows with use. The servers, NAT Gateway and load balancer still cost about $78 a month with no visitors.
+The database costs almost nothing when idle and grows with use. The servers, NAT Gateway and load balancer still cost about $69 a month with no visitors.
 
 **Next step:** Replace the NAT Gateway if endpoints are cheaper for you, or explore Lambda.
 

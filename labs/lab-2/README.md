@@ -121,7 +121,7 @@ The app has a pipeline of its own. It tests and builds every change, but **build
 | Systems Manager | Opens a terminal on servers that have no public address |
 | CloudWatch and SNS | Collect the logs of all servers in one place, and email you about unhealthy servers, errors and the database |
 
-## The new challenges
+## Every solution brings a new challenge
 
 This design solves lab 1's problem and brings new ones:
 

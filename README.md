@@ -82,12 +82,13 @@ To bring new course files into your copy later, run this in your copy. The first
 
 ```bash
 git remote add course GITHUB-ADDRESS-OF-THIS-REPOSITORY
-git switch main && git pull && git switch -c course-update
-git fetch course && git archive course/main | tar x --exclude=terraform/app-version.txt
+git switch main && git pull --prune && git switch -c course-update-1 \
+  && git fetch course \
+  && git archive course/main | tar x --exclude=terraform/app-version.txt
 git status
 ```
 
-Read what changed, then commit it and open a pull request. The command leaves out `app-version.txt`, so you keep running your own version of the app. **It replaces course files that you edited,** but not files that only you have.
+**The first line must name your new branch, not `main`.** If Git says that the branch already exists, choose another name, such as `course-update-2`. Read what changed, then add it, commit it and open a pull request. The command leaves out `app-version.txt`, so you keep running your own version of the app. **It replaces course files that you edited,** but not files that only you have.
 
 ## Read the code
 
@@ -109,7 +110,7 @@ You rarely set these yourself. In lab 1, `lab1-setup.sh` fills them in. In labs 
 | `CACHE_URL` | | | `rediss://endpoint:6379` | same | |
 | `TABLE_NAME` | | | | | `links` |
 
-`DB_NAME` and `DB_USER` are both `shortener` unless you set them. `AWS_REGION` is `us-east-1` unless you set it. `rediss://` (two s's) means an encrypted connection, so turn on encryption in transit when you create the cache. Without it, use `redis://`.
+`DB_NAME` and `DB_USER` are both `shortener` unless you set them. `AWS_REGION` is `us-east-1` unless you set it. `rediss://` (two s's) means an encrypted connection, which Terraform turns on for the cache. On your own computer, the address starts with `redis://`.
 
 **Database secret:** JSON with a `password` field, which is what RDS creates. The app picks up a changed password by itself.
 

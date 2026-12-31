@@ -24,12 +24,12 @@ No route table changes. The cache and servers are in the same VPC, so the **loca
 
 ## Where the time goes
 
-For a cache hit, most of the total time is the visitor's trip to the region. The cache look-up inside the VPC is tiny in comparison. This is why the cache helps the **database** more than it helps a distant **visitor**. Lab 4 works on the visitor's distance.
+For a cache hit, most of the total time is the visitor's trip to the Region. The cache look-up inside the VPC is tiny in comparison. This is why the cache helps the **database** more than it helps a distant **visitor**. Lab 4 works on the visitor's distance.
 
 ## Limits of this design
 
 - If the cache has a single node, it is in one zone. If that zone fails, the app uses the database until the cache is back.
-- Every visitor still travels to one region.
+- Every visitor still travels to one Region.
 - The NAT Gateway is still in a single zone.
 
 ## Try it

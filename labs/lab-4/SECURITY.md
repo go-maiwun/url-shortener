@@ -21,7 +21,7 @@
 | Load balancer rule on `/api/*` | Is there a valid token? |
 | App | Is the address a real `http` or `https` link? |
 
-No single layer is enough. This approach is called **defence in depth**.
+No single layer is enough. This approach is called **defense in depth**.
 
 ## Settings that matter
 

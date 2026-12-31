@@ -2,7 +2,7 @@
 
 The [AWS Well-Architected Framework](https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html) looks at a design from six sides, called **pillars**. Here is how this lab's design rates if it had to run as a small public service, not only as a class exercise.
 
-> These ratings are **our own judgement, for learning**. AWS does not give scores like these. See [how the ratings work](../WELL-ARCHITECTED.md).
+> These ratings are **our own judgment, for learning**. AWS does not give scores like these. See [how the ratings work](../WELL-ARCHITECTED.md).
 
 ## Ratings
 
@@ -25,15 +25,15 @@ Most parts are managed by AWS, so there is less to maintain. But there are many 
 
 ### Security: Good
 
-Several layers of defence: WAF, a private load balancer, individual sign-ins and a private bucket. Any signed-in user can still see the statistics of any link.
+Several layers of defense: WAF, a private load balancer, individual sign-ins and a private bucket. Any signed-in user can still see the statistics of any link.
 
 **Next step:** Record who owns each link. Keep the logs from CloudFront, WAF and the load balancer.
 
 ### Reliability: Good
 
-Aurora keeps data in three zones, and a reader can take over. CloudFront absorbs sudden traffic. The single NAT Gateway and single region remain.
+Aurora keeps data in three zones, and a reader can take over. CloudFront absorbs sudden traffic. The single NAT Gateway and single Region remain.
 
-**Next step:** Use one NAT Gateway per zone. Decide how much downtime is acceptable before you pay for a second region.
+**Next step:** Use one NAT Gateway per zone. Decide how much downtime is acceptable before you pay for a second Region.
 
 ### Performance efficiency: Strong
 

@@ -66,7 +66,6 @@ A copy in another Region is charged like any snapshot, $0.05 per gigabyte a mont
 ## Things people forget to delete
 
 - **Anything in another Region.** The console shows one Region at a time, so forgotten items in `us-west-2` are easy to miss. Check your bill **by Region**.
-
 - **Old volumes.** After a restore, the old disk stays in your account and is still charged, $1.28 a month here.
 - **AMIs.** An AMI has no price of its own, but you pay for its snapshot, at $0.05 per gigabyte a month. When you deregister the AMI, choose to delete its snapshot too.
 - **Snapshots.** Deleting a server or a snapshot policy does not delete the snapshots already taken.

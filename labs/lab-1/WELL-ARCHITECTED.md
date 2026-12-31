@@ -2,7 +2,7 @@
 
 The [AWS Well-Architected Framework](https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html) looks at a design from six sides, called **pillars**. Here is how this lab's design rates if it had to run as a small public service, not only as a class exercise.
 
-> These ratings are **our own judgement, for learning**. AWS does not give scores like these. See [how the ratings work](../WELL-ARCHITECTED.md).
+> These ratings are **our own judgment, for learning**. AWS does not give scores like these. See [how the ratings work](../WELL-ARCHITECTED.md).
 
 ## Ratings
 
@@ -31,7 +31,7 @@ Good basics: no SSH, a role instead of keys, HTTPS, encrypted disk. But everyone
 
 ### Reliability: Weak
 
-One server in one zone holds the app **and** the data. If either is lost, the site is down. Daily snapshots limit the damage, and you have practised a restore. An AMI replaces the server quickly, but not its data. You have practised recovering in another Region, but it is slow and manual. A restore is done by hand, and you can lose up to a day of links.
+One server in one zone holds the app **and** the data. If either is lost, the site is down. Daily snapshots limit the damage, and you have practiced a restore. An AMI replaces the server quickly, but not its data. You have practiced recovering in another Region, but it is slow and manual. A restore is done by hand, and you can lose up to a day of links.
 
 **Next step:** Separate the data from the server, and run more than one server (lab 2).
 
