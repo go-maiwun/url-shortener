@@ -21,7 +21,9 @@ The [AWS Well-Architected Framework](https://docs.aws.amazon.com/wellarchitected
 
 Most parts are managed by AWS, so there is less to maintain. But there are many of them, and only the code makes a design like this possible to review and rebuild.
 
-**Next step:** Add alarms on CloudFront errors and WAF blocks.
+Two new alarms report visitors who get errors from CloudFront, and many requests that WAF refuses.
+
+**Next step:** Make a dashboard that shows a request at every stage: CloudFront, load balancer, app and database.
 
 ### Security: Good
 

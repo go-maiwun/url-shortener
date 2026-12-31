@@ -8,6 +8,7 @@ on:
     paths:
       - "terraform/lab-*/**"
       - "terraform/app-version.txt"
+      - "static/**" # from lab 4, Terraform uploads the web page to S3
 
 permissions:
   id-token: write # sign in to AWS without a password

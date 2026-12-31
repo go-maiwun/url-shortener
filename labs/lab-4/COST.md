@@ -20,7 +20,9 @@
 | Aurora storage | 1 GB | monthly charge | $0.10 |
 | **Total** | | **$0.2361** | **about $175** |
 
-Leaving it on costs **about $175 a month**. Running it only for a 3-hour class costs **about $0.71** in hourly charges.
+**Lab 4a and 4b cost less,** because Aurora comes last. With RDS and no standby in its place, the total is about $101 a month, or **about 14 cents an hour**.
+
+Leaving all of it on costs **about $175 a month**. Running it only for a 3-hour class costs **about $0.71** in hourly charges.
 
 **These cost nothing at our size:**
 
@@ -50,7 +52,7 @@ But it pauses only when **nobody is connected**. Our app keeps connections open 
 
 ## WAF pricing is changing
 
-From 1 February 2027, WAF charges $0.01 an hour for each protected resource, and rules are free. That is the price used here. Until then, accounts on the older pricing pay $5 a month for each web ACL and $1 for each rule. **Always check the date on a price.**
+From 1 February 2027, WAF charges $0.01 an hour for each protected resource, and rules are free. That is the price used here. Until then, accounts on the older pricing pay $5 a month for each web ACL and $1 for each rule. We have one and four, so $9 a month, or about 1 cent an hour. That is almost the same. **Always check the date on a price.**
 
 ## When you pause
 

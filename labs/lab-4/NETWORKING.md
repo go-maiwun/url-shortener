@@ -11,7 +11,7 @@
 | Internet Gateway | Visitors come in, servers go out | Servers go out only |
 | Public subnets contain | Load balancer, NAT Gateway | NAT Gateway only |
 
-You can't change an internet-facing load balancer into an internal one. You create a new one.
+You can't change an internet-facing load balancer into an internal one. You create a new one, so the site is down while Terraform moves from lab 3 to lab 4. A company would build the new one next to the old one, and move visitors over when it works.
 
 ## Address plan
 
@@ -33,7 +33,7 @@ VPC: `10.0.0.0/16`
 
 The load balancer has a way out because it must fetch Cognito's public keys from a public address.
 
-> **To confirm in the lab:** AWS's page on token checking does not describe private load balancers. If the keys can't be fetched, set `AUTH_MODE=cognito` and the app checks tokens instead.
+> **To confirm in lab 4b:** AWS's page on token checking does not describe private load balancers. If the keys can't be fetched, set `AUTH_MODE=cognito` and the app checks tokens instead.
 
 ## CloudFront settings
 
@@ -48,6 +48,8 @@ The load balancer has a way out because it must fetch Cognito's public keys from
 - **S3 path:** do **not** forward the host name. S3 would reject the request.
 - **After you change a file in S3,** create an invalidation for `/app/*`. Otherwise CloudFront keeps sending its old copy for a while.
 - **VPC origin:** the VPC must have an Internet Gateway attached, even though this traffic does not use it.
+- **Security group:** when you create the VPC origin, CloudFront adds a group named `CloudFront-VPCOrigins-Service-SG` to your VPC. The load balancer accepts only this group. AWS manages it, so don't change it.
+- **Zones:** VPC origins do not work in the data center `use1-az3`. The script `deploy/check-cloudfront.sh` tells you whether that is one of your three zones.
 
 ## DNS
 

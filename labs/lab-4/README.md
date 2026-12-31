@@ -2,7 +2,15 @@
 
 ![Architecture for lab 4](architecture.png)
 
-> **How you build it:** with Terraform, through pull requests, as in labs 2g and 2h. The folder `terraform/lab-4` and the step-by-step guide are not ready yet. Read this page now to understand the design.
+> **How you build it:** with the pipeline from lab 2g and the folder `terraform/lab-4`, in three sessions. **4a is ready.** The code for 4b and 4c is added later.
+
+| Session | What changes | After it |
+|---|---|---|
+| **4a: Move to the edge** | CloudFront, WAF and S3. The load balancer becomes private | Distant visitors wait less |
+| **4b: A sign-in for everyone** | Cognito replaces the class key | You know who creates links |
+| **4c: A stronger database** | Aurora replaces RDS, and the links move with it | A reader can take over quickly |
+
+The picture above shows the end of 4c. [This one](after-lab-4a.png) shows the end of 4a.
 
 **Go deeper:** [Security](SECURITY.md) · [Networking](NETWORKING.md) · [Cost](COST.md) · [Well-Architected](WELL-ARCHITECTED.md)
 
@@ -38,19 +46,28 @@ CloudFront chooses where to send each request by its path:
 - **What it is:** a content delivery network (CDN), with locations around the world.
 - **Why we use it:** each visitor connects to a nearby location. CloudFront keeps copies of the web page's files there and sends them immediately. Other requests travel to your Region over AWS's own network.
 - **Remember:** we tell CloudFront *not* to keep copies of redirects. If it did, clicks would not reach the app and could not be counted.
+
+![Without CloudFront, a visitor in Sydney waits for three long round trips, about 600 ms. With CloudFront, a short link needs one long trip, about 215 ms, and the web page comes from a copy nearby, about 20 ms.](distance.png)
+
+The numbers are an example, for one round trip of 200 ms. You measure your own in lab 4a.
+
 - **VPC origin:** this feature lets CloudFront reach a load balancer in a private subnet. The load balancer no longer has a public address, so nobody can go around CloudFront.
 
 ### AWS WAF: the filter
 
 - **What it is:** a web application firewall. It inspects each request and can block it.
 - **Why we use it:** it stops common attacks, and visitors who send too many requests, before they reach your servers.
-- **Remember:** WAF is attached to CloudFront. It is a set of rules, not a separate stop on the journey. A security group checks addresses and ports; WAF looks inside the web request.
+- **Remember:** WAF is attached to CloudFront. It is a set of rules, not a separate stop on the journey. A security group checks addresses and ports; WAF looks inside the web request. It can also be wrong, and block a real visitor.
+
+![WAF sees a request, not a person. It lets a normal visitor in and blocks a known attack. It also blocks your own load test, and a big office on a busy day, because both send too many visits from one address.](what-waf-sees.png)
 
 ### Amazon S3: file storage
 
 - **What it is:** storage for files of any kind, with no server to manage.
 - **Why we use it:** the web page is only a few files that rarely change. S3 stores them cheaply and leaves the app servers free for real work.
-- **Remember:** keep the bucket **private**. Only CloudFront is given permission to read it.
+- **Remember:** keep the bucket **private**. Only CloudFront is given permission to read it. When you change a file in S3, CloudFront still has its old copy, for up to one day.
+
+![Terraform uploads a new page to S3, but CloudFront and the visitors still have the old one, for up to one day or until you clear the copies.](stale-page.png)
 
 ### Amazon Cognito: sign-in
 
@@ -80,6 +97,15 @@ CloudFront chooses where to send each request by its path:
 | Secrets Manager | Holds the Aurora password |
 | IAM | Permissions for the servers |
 | Systems Manager, CloudWatch | Terminal access and logs |
+
+## Every solution brings a new challenge
+
+| You gained | It brought |
+|---|---|
+| A front door near every visitor | One more place where an old copy can hide |
+| A filter against attacks | It can also refuse real visitors, and your own tests |
+| A load balancer that nobody can reach | You can't open it directly either, when you look for a fault |
+| A page that needs no server | The page and the app are now released separately, and must fit together |
 
 ## What this design does not solve
 

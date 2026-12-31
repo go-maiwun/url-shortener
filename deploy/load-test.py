@@ -27,6 +27,7 @@ from datetime import datetime, timedelta, timezone
 
 THREADS = 40
 LETTERS = string.ascii_letters + string.digits
+HEADERS = {"User-Agent": "shortener-load-test"}      # WAF (lab 4) refuses visitors that do not say who they are
 
 
 def visitor(number, site, code, rate, start, seconds, results):
@@ -42,7 +43,7 @@ def visitor(number, site, code, rate, start, seconds, results):
         began = time.monotonic()
         try:
             connection = connection or http.client.HTTPSConnection(site, timeout=10)
-            connection.request("GET", f"/{path}")
+            connection.request("GET", f"/{path}", headers=HEADERS)
             reply = connection.getresponse()
             reply.read()
             results.append((time.monotonic() - began, reply.status, reply.getheader("X-Cache-Status")))
@@ -82,8 +83,10 @@ def main():
 
     if code != "random":                            # a typing mistake would test the wrong thing
         check = http.client.HTTPSConnection(site, timeout=10)
-        check.request("HEAD", f"/{code}")
+        check.request("HEAD", f"/{code}", headers=HEADERS)
         status = check.getresponse().status
+        if status == 403:
+            sys.exit("WAF is still blocking you, because of the last test. Wait two minutes, and try again.")
         if status != 302:
             sys.exit(f"https://{site}/{code} answered {status}, not 302.\n"
                      "SHORT-CODE is the last 7 characters of a short link, not your class key. "
@@ -104,6 +107,8 @@ def main():
     cache = Counter(answer for _, _, answer in results if answer)
     print(f"\nVisits              {len(results):,} ({len(results) / took:.0f} a second)")
     print("Answers             " + ", ".join(f"{status}: {n:,}" for status, n in answers.most_common()))
+    if answers[403]:
+        print(f"Blocked by WAF      {answers[403]:,} ({100 * answers[403] / len(results):.0f}% of visits). These never reached your servers")
     print(f"Half were faster    {times[len(times) // 2]:.0f} ms")
     print(f"95% were faster     {times[int(len(times) * 0.95)]:.0f} ms")
     if code == "random":

@@ -6,11 +6,11 @@ The app never changes. Each lab changes what runs around it, to fix a problem yo
 
 **How you build also changes.** Lab 1 and the first half of lab 2 are by hand. Then you build lab 2 again with [Terraform](../terraform/README.md), and a [pipeline](../terraform/pipeline/README.md) runs it from there on.
 
-![The course at a glance: labs 1 and 2a to 2c by hand, 2d to 2f with Terraform, 2g and 2h with pipelines, then labs 3 to 5 through pull requests. Below it: what you keep between classes.](course-map.png)
+![The course at a glance: labs 1 and 2a to 2c by hand, 2d to 2f with Terraform, 2g and 2h with pipelines, then labs 3 to 5 through GitHub only. Below it: what you keep between classes.](course-map.png)
 
 Your instructor gives you a step-by-step guide for each lab. The pages here explain **why**. The guides tell you **how**.
 
-**Labs 4 and 5 are for reading for now.** Their Terraform folders and guides are added one lab at a time.
+**Labs 4b, 4c and 5 are for reading for now.** Their code and guides are added one session at a time.
 
 | Lab | Problem it solves | New services |
 |---|---|---|
@@ -40,6 +40,7 @@ Each session ends at a safe place to stop.
 | 2h: App pipeline | Release a new version, and roll it back | Pull requests |
 | 3a: Add a cache | Measure the database, add a cache, and measure again | Pipeline |
 | 3b: Live with a cache | A wrong answer, a shorter memory, and a lost cache | Pull requests |
+| 4a: Move to the edge | Measure from far away, add CloudFront, WAF and S3, and measure again | Pipeline |
 
 ## Every solution brings a new challenge
 

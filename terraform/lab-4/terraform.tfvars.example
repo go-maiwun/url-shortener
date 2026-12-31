@@ -1,0 +1,7 @@
+# Copy this file to terraform.tfvars and put in your own values.
+# Git ignores terraform.tfvars, because it holds your class key. Keep it that way.
+
+zone_name   = "example.com"
+domain      = "maria.example.com"
+class_key   = "CHANGE-ME"
+alert_email = "maria@example.com"

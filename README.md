@@ -120,7 +120,8 @@ You rarely set these yourself. In lab 1, `lab1-setup.sh` fills them in. In labs 
 
 ### Labs 4 and 5
 
-- Upload everything in `static/` to S3 under `app/`. Edit `config.json` first: set `auth` to `cognito`, and fill in `cognitoDomain` (starting with `https://`) and `clientId`.
+- **Lab 4a still uses the class key**, so there `AUTH_MODE` is `key` and `CLASS_KEY` is set. The points below start with lab 4b.
+- The web page comes from S3, where the files in `static/` are stored under `app/`. Terraform uploads them. In `config.json`, set `auth` to `cognito`, and fill in `cognitoDomain` (starting with `https://`) and `clientId`.
 - Create the Cognito app client without a secret. Allow the authorization code flow and the `openid` scope. Set the callback and sign-out addresses to `https://your-address/app/index.html`.
 - **With `AUTH_MODE=alb`, the app trusts the load balancer.** Only use it when the load balancer checks the token on `/api/*` and nothing else can reach the servers.
 - If the load balancer can't check tokens, use `AUTH_MODE=cognito`. The app then checks them itself, using `COGNITO_ISSUER` (`https://cognito-idp.REGION.amazonaws.com/POOL_ID`) and `COGNITO_CLIENT_ID`.

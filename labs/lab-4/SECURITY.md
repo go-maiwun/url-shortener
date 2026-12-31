@@ -28,7 +28,7 @@ No single layer is enough. This approach is called **defense in depth**.
 | Service | Setting | Why |
 |---|---|---|
 | CloudFront | Redirect HTTP to HTTPS | No unencrypted visits |
-| WAF | AWS managed rule groups, plus a rate-based rule | Common attacks and floods |
+| WAF | Three AWS managed rule groups, plus a limit of 1,000 visits a minute from one address | Common attacks and floods |
 | S3 | Block all public access, and allow only this distribution through **origin access control** | Nobody can go around CloudFront |
 | Cognito | **Turn off self-registration** | Otherwise anyone on the internet can make an account and create links |
 | Cognito app client | No client secret, authorization code flow with PKCE | A web page can't keep a secret. PKCE protects the sign-in without one |
@@ -57,10 +57,14 @@ The load balancer does not ask Cognito whether the user is still allowed. **Afte
 | Any signed-in person can see click counts for any link | Record who owns each link and check it |
 | The web page keeps the token in browser storage, where a script injected into the page could read it | Add a content security policy, or keep tokens on the server side |
 | Short links can point to harmful sites | Check addresses against a list of known bad sites |
-| CloudFront, WAF and load balancer logs are not kept by default | Turn them on and set alarms |
+| WAF can refuse real visitors, such as a big office that shares one address | Watch new rules in **count** mode first, and check what they would have blocked |
+| CloudFront, WAF and load balancer logs are not kept by default | Turn them on, and look at them |
 
 ## Try it
 
 1. Send a request to `/api/links` with no token, then with one letter of a real token changed. Which layer refuses each one?
 2. Try to open the web page's file directly from S3. What happens?
 3. Why is a short link allowed without a token, and what protects that path instead?
+4. Try to shorten `http://10.0.0.1/report`. Who refuses it, WAF or the app? Is that right?
+
+Question 1 needs lab 4b. You can try the others after lab 4a.

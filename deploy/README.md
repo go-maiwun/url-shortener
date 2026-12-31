@@ -23,8 +23,10 @@ Each script starts with a note that says what it does and how to run it. Run the
 | Script | Where it runs | What it does |
 |---|---|---|
 | `create-state-bucket.sh` | Your computer, once | Makes the private bucket that holds Terraform's state |
-| `load-test.py` | CloudShell | From lab 3: sends your own site many visits, and shows how much work the database had |
+| `load-test.py` | CloudShell | From lab 3: sends your own site many visits, and shows how much work the database had. In lab 4, WAF blocks it |
 | `change-link.sh` | CloudShell | Lab 3b: corrects a link in the database without telling the cache |
+| `check-cloudfront.sh` | CloudShell | A week before lab 4: checks that AWS lets your account use CloudFront |
+| `measure-distance.sh` | CloudShell, in a Region far away | Lab 4a: measures how long a distant visitor waits |
 
 ## Every lab
 
@@ -33,4 +35,4 @@ Each script starts with a note that says what it does and how to run it. Run the
 | `check.sh` | Lab 1: the server. Later: CloudShell | Checks DNS, the app, the server and the certificate, and suggests fixes |
 | `check-cleanup.sh` | CloudShell or your computer | From lab 2: lists anything that is left after you delete everything |
 
-The `check` scripts only look. They never change anything.
+The `check` scripts only look, and never change anything. The one exception is `check-cloudfront.sh`: it makes one CloudFront distribution that is switched off, and deletes it again.

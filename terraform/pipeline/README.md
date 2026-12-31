@@ -13,7 +13,7 @@ They are in `.github/workflows/`.
 | Workflow | What starts it | What it does |
 |---|---|---|
 | **Hello** | You | Prints the identity of your repository. It does not touch AWS |
-| **Terraform plan** | A pull request that changes a `terraform/lab-` folder or `app-version.txt` | Writes the plan on the pull request |
+| **Terraform plan** | A pull request that changes a `terraform/lab-` folder, `app-version.txt` or the web page in `static/` | Writes the plan on the pull request |
 | **Terraform run** | You, from the `main` branch | Plans, applies or destroys |
 | **App** | A pull request or a merge that changes the app, or you | Tests the app, builds the image and starts it once. After a merge, stores it in ECR |
 
