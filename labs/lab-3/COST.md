@@ -22,6 +22,8 @@
 
 Leaving it on costs **about $119 a month**. Running it only for a 3-hour class costs **about $0.46** in hourly charges.
 
+The table includes the standby database. In the Terraform folder it is off at first, so you pay about **14 cents an hour**.
+
 ## Is the cache worth it?
 
 Compare two ways to handle more traffic:

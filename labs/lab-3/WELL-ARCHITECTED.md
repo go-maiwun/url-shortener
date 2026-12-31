@@ -21,7 +21,7 @@ The [AWS Well-Architected Framework](https://docs.aws.amazon.com/wellarchitected
 
 The same as lab 2, with one more part to watch. You now have a useful number to track: the cache hit rate.
 
-**Next step:** Create a dashboard with hit rate, database CPU and errors. Add alarms.
+**Next step:** Create a dashboard with hit rate, database CPU and errors. There are already alarms for the cache's CPU and memory.
 
 ### Security: Fair
 
@@ -55,7 +55,7 @@ Less repeated work for the database, but one more machine that is always on.
 
 ## The main trade-off
 
-A cache **trades freshness for speed**. If a link could be edited, some visitors would see the old address until the entry expires. Our app has no editing, so a cache fits it unusually well.
+A cache **trades freshness for speed**. If somebody corrects a link in the database, visitors get the old address until the entry expires. Our app has no editing on its web page, so this is rare, and a cache fits it unusually well.
 
 It also adds one more part that can fail. The app handles that by going straight to the database.
 

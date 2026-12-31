@@ -18,8 +18,8 @@ Everything from [lab 2](../lab-2/SECURITY.md) still applies. This page covers wh
 | Control | Setting |
 |---|---|
 | Network | Private subnets and its own security group |
-| Data in transit | Turn on **encryption in transit** when you create the cache, and start `CACHE_URL` with `rediss://` (two s's) |
-| Data at rest | Turn on **encryption at rest** when you create the cache |
+| Data in transit | **Encryption in transit** is on, so `CACHE_URL` starts with `rediss://` (two s's) |
+| Data at rest | **Encryption at rest** is on |
 | Contents | Only short codes and their addresses. No passwords or personal accounts |
 | Lifetime | Entries are removed after one hour |
 

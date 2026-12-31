@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 """Sends your site a steady stream of visitors, and shows who answered: the cache or the database.
 
+SHORT-CODE is the last part of a short link. For https://maria.example.com/aB3xK9p it is aB3xK9p.
+It is not your class key.
+
 Run it in CloudShell. It only opens links, and changes nothing except their click counts.
 Test only a site that is yours.
 
-    ./deploy/load-test.py maria.example.com CODE             one popular link
-    ./deploy/load-test.py maria.example.com random           codes that do not exist
-    ./deploy/load-test.py maria.example.com CODE 60 200      60 seconds, 200 visits a second
+    ./deploy/load-test.py maria.example.com SHORT-CODE           one popular link
+    ./deploy/load-test.py maria.example.com random               codes that do not exist
+    ./deploy/load-test.py maria.example.com SHORT-CODE 60 200    60 seconds, 200 visits a second
 
 Without numbers, it sends 1000 visits a second for 180 seconds.
 """
@@ -82,7 +85,9 @@ def main():
         check.request("HEAD", f"/{code}")
         status = check.getresponse().status
         if status != 302:
-            sys.exit(f"https://{site}/{code} answered {status}, not 302. Check the address and the code.")
+            sys.exit(f"https://{site}/{code} answered {status}, not 302.\n"
+                     "SHORT-CODE is the last 7 characters of a short link, not your class key. "
+                     "Capital letters matter.")
 
     print(f"Sending {rate} visits a second to {site} for {seconds} seconds...", flush=True)
     results, start, began = [], time.monotonic(), datetime.now(timezone.utc)

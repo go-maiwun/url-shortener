@@ -2,8 +2,10 @@
 # Lab 3b: changes where a link goes, in the database only. The cache is not told.
 # This is how somebody would correct a wrong link by hand.
 #
-#   ./deploy/change-link.sh CODE https://NEW-ADDRESS     change it in the database
-#   ./deploy/change-link.sh CODE --forget                remove it from the cache
+#   ./deploy/change-link.sh SHORT-CODE https://NEW-ADDRESS     change it in the database
+#   ./deploy/change-link.sh SHORT-CODE --forget                remove it from the cache
+#
+# SHORT-CODE is the last part of a short link, such as aB3xK9p. It is not your class key.
 #
 # Run it in CloudShell. Only the app servers can reach the database, so it asks one of
 # them to do the work, through Systems Manager.
@@ -11,7 +13,7 @@ set -euo pipefail
 export AWS_PAGER="" AWS_REGION=us-east-1
 
 CODE=${1:-} NEW=${2:-}
-[[ $CODE =~ ^[A-Za-z0-9]{7}$ ]] || { echo "Usage: $0 CODE https://NEW-ADDRESS   (or --forget)"; exit 1; }
+[[ $CODE =~ ^[A-Za-z0-9]{7}$ ]] || { echo "Usage: $0 SHORT-CODE https://NEW-ADDRESS   (or --forget). SHORT-CODE is the last 7 characters of a short link, not your class key."; exit 1; }
 [[ $NEW == --forget || $NEW =~ ^https?://[A-Za-z0-9./?=\&%_~:#+,@-]+$ ]] || { echo "The new address must start with http:// or https://"; exit 1; }
 
 SERVER=$(aws ec2 describe-instances --query "Reservations[].Instances[].InstanceId | [0]" --output text \

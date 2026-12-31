@@ -2,7 +2,7 @@
 
 ![Architecture for lab 3](architecture.png)
 
-> **How you build it:** with Terraform, through pull requests, as in labs 2g and 2h. The code is in [`terraform/lab-3`](../../terraform/README.md). The step-by-step guide is being written.
+> **How you build it:** with Terraform, through pull requests, as in labs 2g and 2h. The code is in [`terraform/lab-3`](../../terraform/README.md).
 
 **Go deeper:** [Security](SECURITY.md) · [Networking](NETWORKING.md) · [Cost](COST.md) · [Well-Architected](WELL-ARCHITECTED.md)
 
@@ -21,6 +21,8 @@ Steps 1 to 5 are the same as in lab 2. Then:
 
 This pattern is called **cache-aside**. New links and click counts always go to the database, which remains the source of truth.
 
+![Who answers, in four cases: a hit is answered by the cache, a miss by the database once, and with no cache or an unknown code the database is asked every time.](who-answers.png)
+
 ## New service
 
 ### Amazon ElastiCache: the cache
@@ -36,6 +38,10 @@ This pattern is called **cache-aside**. New links and click counts always go to 
 
 Watch the **database's CPU**, not only the response time. Finding one link in Postgres is already fast, so the time per request may improve only a little. The big change is how much work the database no longer does.
 
+We sent 1,000 visits a second to one short link, for three minutes:
+
+![Before and after: the database CPU went from 25% to 5%, which is what it uses with no visitors. Half of the visits took under 3 ms before and under 2 ms after.](results.png)
+
 ## Services you already know
 
 | Service | Its job in this lab |
@@ -43,7 +49,7 @@ Watch the **database's CPU**, not only the response time. Finding one link in Po
 | Route 53 and ACM | Your name and its certificate |
 | Elastic Load Balancing | Handles HTTPS and spreads requests across servers |
 | EC2 Auto Scaling | Keeps the servers running. The launch template now includes the cache address |
-| RDS (Multi-AZ) | Stores every link. Now used for cache misses and all writes |
+| RDS | Stores every link. The standby from lab 2c is optional, and off at first. Now used for cache misses and all writes |
 | VPC, subnets, NAT Gateway | Keep servers, cache and database private, with a way out |
 | Security groups | A new one lets only the app servers reach the cache |
 | ECR | Holds the app image. You keep the version from lab 2h |
@@ -51,6 +57,18 @@ Watch the **database's CPU**, not only the response time. Finding one link in Po
 | IAM | Gives servers permission to use other AWS services |
 | Systems Manager | Terminal access |
 | CloudWatch | Logs, plus the database and cache measurements you compare in this lab |
+
+## Every solution brings a new challenge
+
+The cache is a second copy of your data. If a link is corrected in the database, visitors can still get the old address until the cache forgets it:
+
+![Two copies of one link. After a correction in the database, the cache still sends visitors to the old address for up to one hour.](two-copies.png)
+
+| You gained | It brought |
+|---|---|
+| Less work for the database | Two copies, which can disagree. No alarm sees it |
+| Room for more visitors | The database must still cope if the cache stops |
+| A price that does not grow with traffic | A cost with no benefit while the site is quiet |
 
 ## What this design does not solve
 
