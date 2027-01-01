@@ -54,7 +54,9 @@ git status
 - **the branch already exists:** choose another name, such as `course-update-2`.
 - **'course' does not appear to be a git repository:** do the "only once" step. You are already on the new branch, so then run only the lines from `git fetch` on.
 
-Read what changed, then add it, commit it and open a pull request. The command leaves out `app-version.txt`, so you keep running your own version of the app. **It replaces course files that you edited,** but not files that only you have. So settings that you changed in `variables.tf`, such as `sign_in`, go back to the course's value. Look for them in `git diff`.
+**Two folders have almost the same name.** Check that you are in your private copy: `git remote get-url origin` must end in `url-shortener-lab.git`.
+
+Read what changed, then add it, commit it and open a pull request. The command leaves out `app-version.txt`, so you keep running your own version of the app. **It replaces course files that you edited,** but not files that only you have. So settings that you changed in `variables.tf`, such as `sign_in`, `storage` or `compute`, go back to the course's value. Look for them in `git diff`.
 
 ## What the app does
 

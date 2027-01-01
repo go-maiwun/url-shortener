@@ -65,4 +65,4 @@ The framework has no pillar for flexibility. Ratings help you think, but they do
 
 1. Labs 4 and 5 score the same for reliability, for different reasons. Explain both.
 2. Which of the designs so far would you choose for a new company with little money and big plans?
-3. Write your own ratings for labs 1 to 5, then compare them with a classmate's. Where do you differ most?
+3. Write your own ratings for the labs so far, then compare them with a classmate's. Where do you differ most?

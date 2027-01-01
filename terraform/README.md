@@ -14,7 +14,7 @@ From lab 2d on, you describe AWS in files, and Terraform builds it.
 | `lab-5/` | Lab 4, with one DynamoDB table in place of Postgres and the cache. The new parts are in `dynamodb.tf` | After every class |
 | `lab-6/` | Lab 5, with Lambda and API Gateway in place of the servers and the network. The new parts are in `lambda.tf` | After every class |
 | `pipeline/` | Lets your GitHub repository sign in to AWS ([read more](pipeline/README.md)) | Never, until the course is over |
-| `app-version.txt` | One line: which version of the app the servers run ([how to release](pipeline/README.md)) | |
+| `app-version.txt` | One line: which version of the app runs, on the servers or on Lambda ([how to release](pipeline/README.md)) | |
 | `mine/` | Your own work from labs 2d to 2f. You create it, and it is not in the course repository | After every class |
 
 **Each lab has a folder that is complete by itself.** To see exactly what a lab adds, compare two folders.
@@ -68,6 +68,15 @@ They are in `variables.tf`, and you change their `default` in a pull request.
 | `visits_per_second` | 6b | API Gateway refuses visits above this number |
 | `second_door` | 6b | The steps to close API Gateway's own address: `open`, `key`, `locked` |
 | `trusted_version`, `new_version_percent` | 6b | A careful release: who keeps the old version, and how many visitors try the new one |
+
+**To do a lab again from its beginning,** first set its settings back, with a pull request:
+
+| Lab | Set back to |
+|---|---|
+| 3b | `cache_ttl` to `3600` |
+| 4 | `sign_in` to `"key"`, and `database` to `"rds"` |
+| 5 | `storage` to `"copy"` |
+| 6 | `compute` to `"add"`, `memory` to `512`, `visits_per_second` to `200`, `second_door` to `"open"`, `trusted_version` to `""`, and `new_version_percent` to `10` |
 
 In labs 2d to 2f, you put your own values in `terraform.tfvars` instead.
 

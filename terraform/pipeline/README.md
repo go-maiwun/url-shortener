@@ -31,7 +31,7 @@ Until the variable `DOMAIN` exists, the two Terraform workflows do nothing, and 
 
 ![You change the app, and the App workflow stores a new version. You change app-version.txt to release it. You undo that change to roll back.](release.png)
 
-The file [`terraform/app-version.txt`](../app-version.txt) holds one line: the version that the servers run.
+The file [`terraform/app-version.txt`](../app-version.txt) holds one line: the version that your servers run, and from lab 6, Lambda.
 
 1. **Build:** merge a change to the app. The summary of the **App** run shows the new version, such as `a1b2c3d`.
 2. **Release:** put that version in `app-version.txt`, open a pull request, read the plan, merge, and start **Terraform run** with **apply**.
@@ -65,6 +65,17 @@ If your account already has a GitHub identity provider, AWS refuses a second one
 terraform import aws_iam_openid_connect_provider.github \
   arn:aws:iam::ACCOUNT:oidc-provider/token.actions.githubusercontent.com
 ```
+
+## Take it away at the end of the course
+
+Session 6b shows the whole last cleanup. For this project, the order matters: first destroy the lab with **Terraform run**, because that needs the roles. Then, in this folder, on your own computer:
+
+```bash
+terraform init -backend-config=../backend.hcl
+terraform destroy
+```
+
+It removes 8 resources. Delete the ECR repository and the state bucket only after that, because this step still needs both.
 
 ## Know the risks
 

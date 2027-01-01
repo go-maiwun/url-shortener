@@ -107,7 +107,7 @@ Lambda keeps every version of the function. So you can let a few visitors try th
 
 | You gained | It brought |
 |---|---|
-| Nothing to pay when nobody visits | The first visitor after a quiet time waits longer |
+| Almost nothing to pay when nobody visits | The first visitor after a quiet time waits longer |
 | It grows by itself | It can also grow until your account's limit, or until the bill hurts |
 | No servers to update or repair | You can't log in and look. You have only logs and numbers |
 | No network to build | API Gateway has a public door of its own, and WAF does not guard it |

@@ -59,7 +59,7 @@ No design is simply "better". Each one removes a problem and hands you another. 
 | 3 | A cache in front of the database | Two copies of the data. Which one is right, and what happens when the cache is down? |
 | 4 | Edge locations, a real sign-in, and a database that repairs itself | A problem can hide in many more places, and it costs the most |
 | 5 | A database with no servers to manage | You must know your questions before you design the table |
-| 6 | No servers at all, and nothing to pay when nobody visits | A slow first visit, limits, and no server to log in to |
+| 6 | No servers at all, and almost nothing to pay when nobody visits | A slow first visit, limits, and no server to log in to |
 
 When someone recommends a solution, ask: **what new problem will it give me, and is that one easier to live with?**
 
