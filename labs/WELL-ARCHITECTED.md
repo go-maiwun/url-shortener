@@ -26,19 +26,20 @@ We rate each design as if it were **a small public service**. A different need w
 
 These ratings are for the finished design of each lab. What each one costs is in the [lab reading](README.md#compare-the-designs).
 
-| Pillar | Lab 1 | Lab 2 | Lab 3 | Lab 4 | Lab 5 |
-|---|---|---|---|---|---|
-| Operational excellence | Fair | Good | Good | Good | Good |
-| Security | Fair | Fair | Fair | Good | Good |
-| Reliability | Weak | Good | Good | Good | Good |
-| Performance efficiency | Weak | Fair | Good | Strong | Strong |
-| Cost optimization | Good | Fair | Fair | Weak | Good |
-| Sustainability | Fair | Fair | Fair | Fair | Good |
+| Pillar | Lab 1 | Lab 2 | Lab 3 | Lab 4 | Lab 5 | Lab 6 |
+|---|---|---|---|---|---|---|
+| Operational excellence | Fair | Good | Good | Good | Good | Good |
+| Security | Fair | Fair | Fair | Good | Good | Good |
+| Reliability | Weak | Good | Good | Good | Good | Good |
+| Performance efficiency | Weak | Fair | Good | Strong | Strong | Good |
+| Cost optimization | Good | Fair | Fair | Weak | Good | Strong |
+| Sustainability | Fair | Fair | Fair | Fair | Good | Strong |
 
 ## What the table shows
 
 - **No design wins everywhere.** Lab 4 is strong on performance and weak on cost. Lab 1 is the reverse.
 - **More services do not always mean higher ratings.** Lab 5 has fewer parts than lab 4 and rates as well or better in every pillar.
+- **The cheapest design is not the fastest.** Lab 6 wins on cost, and gives up a little speed for the first visitor after a quiet time.
 - **Operational excellence improves once, in lab 2, and then stays.** Terraform and a reviewed pipeline are worth more here than any AWS service. Every later lab gets the benefit for free.
 
 ## Try a real review

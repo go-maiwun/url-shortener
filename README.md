@@ -78,7 +78,7 @@ docker compose up --build
 The first start takes a few minutes while Docker downloads what it needs. When you see `Uvicorn running` twice, open:
 
 - http://localhost:8000 for Postgres with a cache, like lab 3
-- http://localhost:8001 for DynamoDB with no cache, like lab 5
+- http://localhost:8001 for DynamoDB with no cache, like labs 5 and 6
 
 The class key for both is `classroom`.
 
@@ -110,19 +110,21 @@ Start with `app/main.py`. It lists every address the app answers and what happen
 
 ## Settings for each lab
 
-You rarely set these yourself. In lab 1, `lab1-setup.sh` fills them in. In labs 2b and 2c, you change them in `deploy/user-data.sh`. From lab 2d, Terraform fills them in.
+You rarely set these yourself. In lab 1, `lab1-setup.sh` fills them in. In labs 2b and 2c, you change them in `deploy/user-data.sh`. From lab 2d, Terraform fills them in. In lab 6, they are environment variables of the Lambda function.
 
-| Setting | Lab 1 | Lab 2 | Lab 3 | Lab 4 | Lab 5 |
-|---|---|---|---|---|---|
-| `BASE_URL` | your https address | same | same | same | same |
-| `AUTH_MODE` | `key` | `key` | `key` | 4a: `key`, then `alb` | `alb` |
-| `CLASS_KEY` | class key | class key | class key | 4a only | |
-| `STORAGE` | `postgres` | `postgres` | `postgres` | `postgres` | `dynamodb` |
-| `DB_HOST` | `postgres` (the container) | RDS endpoint | RDS endpoint | RDS endpoint, and Aurora's from 4c | |
-| `DB_PASSWORD` | created by the script | | | | |
-| `DB_SECRET_ID` | | secret name or ARN | same | same, and Aurora's from 4c | |
-| `CACHE_URL` | | | `rediss://endpoint:6379` | same | |
-| `TABLE_NAME` | | | | | `links` |
+| Setting | Lab 1 | Lab 2 | Lab 3 | Lab 4 | Lab 5 | Lab 6 |
+|---|---|---|---|---|---|---|
+| `BASE_URL` | your https address | same | same | same | same | same |
+| `AUTH_MODE` | `key` | `key` | `key` | 4a: `key`, then `alb` | `alb` | `gateway` |
+| `CLASS_KEY` | class key | class key | class key | 4a only | | |
+| `STORAGE` | `postgres` | `postgres` | `postgres` | `postgres` | `dynamodb` | `dynamodb` |
+| `DB_HOST` | `postgres` (the container) | RDS endpoint | RDS endpoint | RDS endpoint, and Aurora's from 4c | | |
+| `DB_PASSWORD` | created by the script | | | | | |
+| `DB_SECRET_ID` | | secret name or ARN | same | same, and Aurora's from 4c | | |
+| `CACHE_URL` | | | `rediss://endpoint:6379` | same | | |
+| `TABLE_NAME` | | | | | `links` | `links` |
+| `CLICK_FLUSH_SECONDS` | | | | | | `0` |
+| `ORIGIN_SECRET` | | | | | | from 6b |
 
 `DB_NAME` and `DB_USER` are both `shortener` unless you set them. `AWS_REGION` is `us-east-1` unless you set it. `rediss://` (two s's) means an encrypted connection, which Terraform turns on for the cache. On your own computer, the address starts with `redis://`.
 
@@ -130,21 +132,21 @@ You rarely set these yourself. In lab 1, `lab1-setup.sh` fills them in. In labs 
 
 **DynamoDB table:** partition key `code`, type String.
 
-**IAM role:** `AmazonSSMManagedInstanceCore` and `CloudWatchAgentServerPolicy` (all), `AmazonEC2ContainerRegistryPullOnly` (2 to 5), `secretsmanager:GetSecretValue` on the secret (2 to 4), and `dynamodb:GetItem`, `PutItem` and `UpdateItem` on the table (5).
+**IAM role of the servers:** `AmazonSSMManagedInstanceCore` and `CloudWatchAgentServerPolicy` (all), `AmazonEC2ContainerRegistryPullOnly` (2 to 5), `secretsmanager:GetSecretValue` on the secret (2 to 4), and `dynamodb:GetItem`, `PutItem` and `UpdateItem` on the table (5). Lambda has a role of its own (6), with the same three DynamoDB actions, and two for writing logs.
 
-### Labs 4 and 5
+### From lab 4b: sign-in
 
 **You don't do any of this yourself.** Terraform does it, when you change the setting `sign_in` to `cognito` in lab 4b. This is what it does:
 
 - It stores the web page in S3, with a file `config.json` that tells the page how people sign in, and where.
 - It makes a Cognito client for the page, without a secret. After a sign-in, Cognito sends people back to `https://your-address/app/index.html`, and nowhere else.
-- It sets `AUTH_MODE=alb`. **Then the app trusts the load balancer.** That is safe only because the load balancer checks the token on `/api/*`, and nothing else can reach the servers.
+- It sets `AUTH_MODE=alb`. **Then the app trusts the load balancer.** That is safe only because the load balancer checks the token on `/api/*`, and nothing else can reach the servers. In lab 6, API Gateway takes over this check, and the setting is `gateway`.
 
 If the load balancer can't check tokens, set `token_check` to `app` in Terraform. That means `AUTH_MODE=cognito`: the app then checks them itself, using `COGNITO_ISSUER` (`https://cognito-idp.REGION.amazonaws.com/POOL_ID`) and `COGNITO_CLIENT_ID`.
 
 ## Design choices worth discussing
 
-- **Clicks are counted in memory and saved every 5 seconds.** Opening a link never waits for a write, but a crash loses the last few seconds of counts.
+- **Clicks are counted in memory and saved every 5 seconds.** Opening a link never waits for a write, but a crash loses the last few seconds of counts. On Lambda, each click is saved at once, because Lambda freezes the app after every answer.
 - **Redirects are 302, not 301.** Browsers can remember a 301 and stop asking the server, so later clicks would not be counted.
 - **If the cache fails, links still work.** They are read from the database instead.
 - **The health check ignores the database.** Otherwise one database problem would make Auto Scaling replace every server.

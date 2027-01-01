@@ -5,6 +5,10 @@ seconds become one write. Opening a link never waits for that write, so redirect
 
 The trade-off is that a crash loses up to a few seconds of counts. That is fine for click
 counts. It would not be fine for payments.
+
+On Lambda (lab 6) this does not work. Lambda stops the app as soon as it has answered, and starts
+it again for the next visitor, or never. Clicks that wait in memory can be lost. So there, every
+click is saved before the answer. Each visit takes a little longer, and costs one write.
 """
 import asyncio
 import logging
@@ -19,12 +23,15 @@ class ClickCounter:
     def __init__(self, store):
         self.store, self.pending = store, Counter()    # pending: clicks not saved yet
         self.stopping = asyncio.Event()                # set when the app is shutting down
+        self.at_once = config.CLICK_FLUSH_SECONDS <= 0  # lab 6: never leave a click waiting
         # Runs in the background for as long as the app does.
-        self.task = asyncio.create_task(self._run())
+        self.task = None if self.at_once else asyncio.create_task(self._run())
 
-    def add(self, code):
-        """Count one click. This only touches memory, so it is instant."""
+    async def add(self, code):
+        """Count one click. Normally this only touches memory, so it is instant."""
         self.pending[code] += 1
+        if self.at_once:
+            await self.flush()                         # if it fails, the next visit tries again
 
     async def flush(self):
         """Save everything counted so far."""
@@ -53,5 +60,6 @@ class ClickCounter:
         """Save the last clicks before the app stops."""
         # Let a save that has already started finish, then save whatever is left.
         self.stopping.set()
-        await self.task
+        if self.task:
+            await self.task
         await self.flush()

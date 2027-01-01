@@ -5,8 +5,12 @@ data "aws_caller_identity" "me" {}
 locals {
   account = data.aws_caller_identity.me.account_id
 
-  # The one role that the pipeline may create and change: the role of the app servers.
-  server_role    = "arn:aws:iam::${local.account}:role/shortener-server"
+  # The only roles that the pipeline may create and change: one for the app servers,
+  # and one for Lambda (from lab 6).
+  app_roles = [
+    "arn:aws:iam::${local.account}:role/shortener-server",
+    "arn:aws:iam::${local.account}:role/shortener-function",
+  ]
   server_profile = "arn:aws:iam::${local.account}:instance-profile/shortener-server"
 
   # Three roles. The last part of the identity says what GitHub was doing at that moment.
@@ -60,7 +64,7 @@ resource "aws_iam_role_policy_attachment" "apply" {
   policy_arn = "arn:aws:iam::aws:policy/PowerUserAccess" # everything except users, roles and permissions
 }
 
-# The app servers need a role too, so allow exactly that one.
+# The app needs a role too, so allow exactly these, and no others.
 resource "aws_iam_role_policy" "manage_server_role" {
   name = "manage-server-role"
   role = aws_iam_role.github["apply"].name
@@ -69,7 +73,7 @@ resource "aws_iam_role_policy" "manage_server_role" {
     Version = "2012-10-17"
     Statement = [
       {
-        Sid    = "TheServerRole"
+        Sid    = "TheAppRoles"
         Effect = "Allow"
         Action = [
           "iam:CreateRole", "iam:DeleteRole", "iam:GetRole", "iam:UpdateRole", "iam:UpdateRoleDescription",
@@ -77,13 +81,13 @@ resource "aws_iam_role_policy" "manage_server_role" {
           "iam:ListRolePolicies", "iam:GetRolePolicy", "iam:PutRolePolicy", "iam:DeleteRolePolicy",
           "iam:ListAttachedRolePolicies", "iam:ListInstanceProfilesForRole",
         ]
-        Resource = local.server_role
+        Resource = local.app_roles
       },
       {
         Sid      = "OnlyThesePolicies"
         Effect   = "Allow"
         Action   = ["iam:AttachRolePolicy", "iam:DetachRolePolicy"]
-        Resource = local.server_role
+        Resource = local.app_roles
         Condition = {
           ArnEquals = {
             "iam:PolicyARN" = [
@@ -105,11 +109,11 @@ resource "aws_iam_role_policy" "manage_server_role" {
         Resource = local.server_profile
       },
       {
-        Sid       = "GiveTheRoleToServersOnly"
+        Sid       = "GiveTheRolesToServersAndLambdaOnly"
         Effect    = "Allow"
         Action    = "iam:PassRole"
-        Resource  = local.server_role
-        Condition = { StringEquals = { "iam:PassedToService" = "ec2.amazonaws.com" } }
+        Resource  = local.app_roles
+        Condition = { StringEquals = { "iam:PassedToService" = ["ec2.amazonaws.com", "lambda.amazonaws.com"] } }
       },
     ]
   })

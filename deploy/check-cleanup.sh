@@ -39,6 +39,8 @@ look "DynamoDB tables" dynamodb list-tables --query "TableNames[?starts_with(@,'
 look "Private routes to AWS services" ec2 describe-vpc-endpoints --filters "Name=tag:Name,Values=shortener-*" --query "VpcEndpoints[].VpcEndpointId"
 look "Caches" elasticache describe-replication-groups --query "ReplicationGroups[?starts_with(ReplicationGroupId,'shortener')].[ReplicationGroupId,Status]"
 look "Cache subnet groups" elasticache describe-cache-subnet-groups --query "CacheSubnetGroups[?starts_with(CacheSubnetGroupName,'shortener')].CacheSubnetGroupName"
+look "Lambda functions" lambda list-functions --query "Functions[?starts_with(FunctionName,'shortener')].FunctionName"
+look "API Gateways" apigatewayv2 get-apis --query "Items[?Name=='shortener'].ApiId"
 look "CloudFront" cloudfront list-distributions --query "DistributionList.Items[?starts_with(Comment,'shortener')].[Id,Status]"
 look "CloudFront private connections" cloudfront list-vpc-origins --query "VpcOriginList.Items[?starts_with(Name,'shortener')].[Name,Status]"
 look "CloudFront S3 permissions" cloudfront list-origin-access-controls --query "OriginAccessControlList.Items[?starts_with(Name,'shortener')].Name"

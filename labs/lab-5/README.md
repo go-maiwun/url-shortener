@@ -57,7 +57,7 @@ In session 5b, you try the first one with `deploy/popular-links.py`, and see wha
 
 ## Getting a deleted link back
 
-**Point-in-time recovery** can go back to any second of the last 35 days. But it never changes your table. It always builds a **new** one, which takes 20 minutes or more, even for a small table. You take out only the link that you need, and delete the copy.
+**Point-in-time recovery** can go back to any second of the last 35 days. But it never changes your table. It always builds a **new** one, even for a small change. That took 6 minutes in our test, but AWS says that it can take 20 or more. You take out only the link that you need, and delete the copy.
 
 ![Choose the second just before the mistake. DynamoDB builds a new table. Copy the one link back. Delete the new table.](restore-one-link.png)
 
@@ -106,6 +106,8 @@ Compare this with lab 1, where a restored disk took away every link made since t
 | Moving to another provider | Postgres runs almost anywhere | DynamoDB exists only on AWS |
 
 Neither is always right. Start from the questions your app needs to ask.
+
+**What comes next:** the servers, the load balancer and the NAT Gateway still cost about $69 a month, with or without visitors. [Lab 6](../lab-6/README.md) asks whether you need them.
 
 ## Check your understanding
 

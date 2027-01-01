@@ -26,6 +26,7 @@ from collections import Counter
 from datetime import datetime, timedelta, timezone
 
 THREADS = 40
+copies = set()                                       # who answered: servers, or copies of the app on Lambda
 LETTERS = string.ascii_letters + string.digits
 HEADERS = {"User-Agent": "shortener-load-test"}      # WAF (lab 4) refuses visitors that do not say who they are
 
@@ -47,6 +48,7 @@ def visitor(number, site, code, rate, start, seconds, results):
             reply = connection.getresponse()
             reply.read()
             results.append((time.monotonic() - began, reply.status, reply.getheader("X-Cache-Status")))
+            copies.add(reply.getheader("X-Instance-Id") or "")
         except (OSError, http.client.HTTPException):
             connection = None                       # open a new connection for the next visit
             results.append((time.monotonic() - began, "no answer", None))
@@ -121,6 +123,9 @@ def main():
         print(f"Blocked by WAF      {answers[403]:,} ({100 * answers[403] / len(results):.0f}% of visits). These never reached your servers")
     print(f"Half were faster    {times[len(times) // 2]:.0f} ms")
     print(f"95% were faster     {times[int(len(times) * 0.95)]:.0f} ms")
+    if any(name.startswith("lambda-") for name in copies):      # lab 6: a cold start shows up here
+        print(f"The slowest         {times[-1]:.0f} ms")
+        print(f"Copies of the app   {len(copies - {''})} on Lambda answered")
     if code == "random":
         print("Asked the database  every visit, because these codes do not exist")
     else:

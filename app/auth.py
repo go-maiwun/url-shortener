@@ -2,7 +2,7 @@
 
 Opening a short link never needs any of this. Anyone can do that.
 
-There are three ways to check, chosen by AUTH_MODE. See config.py for which lab uses which.
+There are four ways to check, chosen by AUTH_MODE. See config.py for which lab uses which.
 """
 import asyncio
 import hmac
@@ -52,7 +52,7 @@ async def require_access(request: Request):
             raise HTTPException(401, "Wrong or missing class key")
         return "class-key"
 
-    # Labs 4 and 5: the browser sends "Authorization: Bearer <token>".
+    # From lab 4b: the browser sends "Authorization: Bearer <token>".
     scheme, _, token = request.headers.get("authorization", "").partition(" ")
     if scheme.lower() != "bearer" or not token:
         raise HTTPException(401, "Sign in first")
@@ -65,4 +65,5 @@ async def require_access(request: Request):
         except jwt.PyJWTError:
             raise HTTPException(401, "Your sign-in is not valid or has expired")
     # AUTH_MODE=alb: the load balancer rule on /api/* has already checked the token.
+    # AUTH_MODE=gateway: API Gateway has done the same. Nothing else can reach the app.
     return _name_in(token)

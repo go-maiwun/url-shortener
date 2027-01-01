@@ -11,9 +11,10 @@
 What happens when somebody opens a short link:
 
     1. find() looks in the cache, and in the database if the cache does not have it
-    2. the click is counted in memory
+    2. the click is counted in memory (on Lambda, it is saved at once)
     3. the browser is told "go to this address instead" (a 302 redirect)
 """
+import hmac
 import logging
 import re
 import secrets
@@ -86,6 +87,13 @@ class ServerHeaders:
         self.inner = inner
 
     async def __call__(self, scope, receive, send):
+        # Lab 6b: did this request come through CloudFront? Only CloudFront knows the secret.
+        if config.ORIGIN_SECRET and scope["type"] == "http" and scope["path"] != "/healthz":
+            given = dict(scope["headers"]).get(b"x-origin-secret", b"")
+            if not hmac.compare_digest(given, config.ORIGIN_SECRET.encode()):
+                await JSONResponse({"detail": "Use the address of the site"}, 403)(scope, receive, send)
+                return
+
         async def send_with_headers(message):
             if message["type"] == "http.response.start":
                 message["headers"] = [*message["headers"],
@@ -180,6 +188,6 @@ async def open_link(code: str, request: Request):
     """Open a short link: find it, count the click, and send the browser on."""
     url, status = await find(code)
     if request.method == "GET":                    # HEAD only checks a link, so it is not a click
-        app.state.clicks.add(code)
+        await app.state.clicks.add(code)
     # 302 and no-store: browsers and CloudFront must ask us every time, so clicks are counted.
     return RedirectResponse(url, 302, {"X-Cache-Status": status, "Cache-Control": "no-store"})

@@ -162,6 +162,27 @@ def test_shutdown_waits_for_a_save_in_progress(start):
     assert clicks(c, code, 1) == 1
 
 
+def test_on_lambda_every_click_is_saved_before_the_answer(start, monkeypatch):
+    monkeypatch.setenv("AWS_LAMBDA_FUNCTION_NAME", "shortener")
+    monkeypatch.setenv("AWS_LAMBDA_LOG_STREAM_NAME", "2027/01/01/[5]abcdef123456")
+    c = start(STORAGE="dynamodb", CLICK_FLUSH_SECONDS="0")
+    code = create(c).json()["code"]
+    for n in (1, 2):
+        assert c.get(f"/{code}").headers["x-instance-id"] == "lambda-123456"
+        assert c.get(f"/api/links/{code}/stats", headers=KEY).json()["clicks"] == n  # no waiting
+
+
+def test_only_cloudfront_gets_in_when_there_is_a_secret(start):
+    c = start(ORIGIN_SECRET="from-cloudfront")
+    right = {"X-Origin-Secret": "from-cloudfront"}
+    code = create(c, headers={**KEY, **right}).json()["code"]
+    assert c.get(f"/{code}", headers=right).status_code == 302
+    assert c.get(f"/{code}").status_code == 403
+    assert c.get(f"/{code}", headers={"X-Origin-Secret": "a guess"}).status_code == 403
+    assert create(c).status_code == 403
+    assert c.get("/healthz").status_code == 200
+
+
 def test_dynamodb_finds_a_brand_new_link(start):
     c = start(STORAGE="dynamodb")
     code = create(c).json()["code"]
@@ -228,10 +249,11 @@ def test_refuses_to_start_without_class_key(start):
         start(CLASS_KEY="")
 
 
-def test_alb_mode_needs_a_token_but_links_stay_public(start):
-    c = start(AUTH_MODE="alb")
+@pytest.mark.parametrize("mode", ["alb", "gateway"])
+def test_checked_before_the_app_needs_a_token_but_links_stay_public(start, mode):
+    c = start(AUTH_MODE=mode)
     assert create(c, headers={}).status_code == 401
-    made = create(c, headers={"Authorization": "Bearer checked-by-alb"})
+    made = create(c, headers={"Authorization": "Bearer already-checked"})
     assert made.status_code == 201
     assert c.get(f"/{made.json()['code']}").status_code == 302
 

@@ -24,7 +24,7 @@ Until the variable `DOMAIN` exists, the two Terraform workflows do nothing, and 
 | Role | Who can use it | What it can do |
 |---|---|---|
 | `shortener-github-plan` | Pull requests in your repository | Read only |
-| `shortener-github-apply` | The `main` branch of your repository | Build and delete, but not change its own permissions |
+| `shortener-github-apply` | The `main` branch of your repository | Build and delete, but not change its own permissions. Of all roles, it may make only the two that the app uses |
 | `shortener-github-image` | The `main` branch of your repository | Store images in the `url-shortener` repository, and nothing else |
 
 ## Release a new version of the app
@@ -70,5 +70,5 @@ terraform import aws_iam_openid_connect_provider.github \
 
 - **Whoever can merge to `main` can change your AWS account.** Protect your GitHub account with two-factor authentication.
 - **Keep the repository private.** The plans show details of your account.
-- **The apply role is strong.** It can create the role of the app servers, so a determined attacker could use that role to get further. Companies limit this with a **permissions boundary**.
+- **The apply role is strong.** It can create the roles of the app servers and of Lambda, so a determined attacker could use them to get further. Companies limit this with a **permissions boundary**.
 - **The actions are fixed to exact copies.** The long code after each `@` means that nobody can change an action without you noticing.

@@ -18,6 +18,8 @@ Every cost page uses these prices. They are list prices for US East (N. Virginia
 | DynamoDB storage | $0.25 per GB a month after the first 25 GB | [DynamoDB](https://aws.amazon.com/dynamodb/pricing/) |
 | DynamoDB point-in-time recovery | $0.20 per GB a month | [DynamoDB](https://aws.amazon.com/dynamodb/pricing/) |
 | DynamoDB restore of a table | $0.15 per GB, once | [DynamoDB](https://aws.amazon.com/dynamodb/pricing/) |
+| Lambda, x86 | $0.20 per million requests, $0.0000166667 per GB-second. First million requests and 400,000 GB-seconds a month free | [Lambda](https://aws.amazon.com/lambda/pricing/) |
+| API Gateway, HTTP API | $1.00 per million requests | [API Gateway](https://aws.amazon.com/api-gateway/pricing/) |
 | AWS WAF, from 1 February 2027 | $0.01 an hour per protected resource, plus $0.60 per million requests | [WAF](https://aws.amazon.com/waf/pricing/) |
 | CloudFront | First 1 TB and 10 million requests a month free | [CloudFront](https://aws.amazon.com/cloudfront/pricing/) |
 | Cognito, Lite and Essentials | First 10,000 active users a month free | [Cognito](https://aws.amazon.com/cognito/pricing/) |

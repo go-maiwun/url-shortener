@@ -1,4 +1,4 @@
-"""Finds out which EC2 server the app is running on.
+"""Finds out where the app is running: on which EC2 server, or in which copy on Lambda.
 
 The app adds the answer to every reply. From lab 2 there are several servers, and this is
 how you can see the load balancer sharing visitors between them.
@@ -6,8 +6,12 @@ how you can see the load balancer sharing visitors between them.
 Every EC2 server can ask AWS about itself at the special address 169.254.169.254. It is
 called the instance metadata service, and it only answers from inside the server. The IAM
 role's temporary credentials come from the same place.
+
+On Lambda (lab 6) there is no server to ask. Each copy of the app gets a log of its own, so the
+end of that log's name tells the copies apart.
 """
 import asyncio
+import os
 import socket
 import urllib.request
 
@@ -35,6 +39,8 @@ def _read():
 
 async def describe():
     """Return the server's identity, or this computer's name when not on EC2."""
+    if os.environ.get("AWS_LAMBDA_FUNCTION_NAME"):
+        return "lambda-" + os.environ.get("AWS_LAMBDA_LOG_STREAM_NAME", "")[-6:], "chosen by Lambda"
     try:
         return await asyncio.to_thread(_read)
     except OSError:                                # nobody answered, so this is not EC2

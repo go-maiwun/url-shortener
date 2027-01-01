@@ -16,6 +16,10 @@ ENV APP_VERSION=$VERSION
 # Run as an ordinary user, not as root.
 RUN useradd --system --no-create-home shortener
 USER shortener
+# Lab 6: a small helper from AWS, so that the same image also runs on Lambda. Lambda does not send web
+# requests to an app, but messages. The helper turns each message into a web request, and back.
+# Only Lambda looks in this folder. On a server, nobody starts it.
+COPY --from=public.ecr.aws/awsguru/aws-lambda-adapter:1.1.0 /lambda-adapter /opt/extensions/lambda-adapter
 # A note for people. It does not open the port by itself.
 EXPOSE 8000
 # Two workers means two copies of the app, so a busy moment in one does not stop the other.
