@@ -81,7 +81,7 @@ The numbers are an example, for one round trip of 200 ms. You measure your own i
 - **Why we use it:** its storage keeps copies of the data across three Availability Zones and grows by itself. A **reader** in another zone shares that storage and can quickly take over from the **writer**.
 - **Remember:** unlike the RDS standby in lab 2, a reader can also answer queries. Our app uses only the writer, so here the reader is for failover.
 
-![The app always calls one name. When the writer in zone a fails, the reader in zone b becomes the writer, and the name follows. The shared storage does not move. Links in the cache keep working, and the others fail for some seconds.](failover.png)
+![The app always calls one name. When the writer in zone a fails, the reader in zone b becomes the writer, and the name follows. The shared storage does not move. Links in the cache keep working, and the others can fail for some seconds.](failover.png)
 
 **The links move in small steps.** Aurora starts with a copy of the links, from a snapshot of RDS. One word in `variables.tf` says which step you are at, so each step can be reviewed, and you can stop in the middle:
 

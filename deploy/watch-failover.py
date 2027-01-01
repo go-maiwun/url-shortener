@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Watches your site while its database fails over, and measures for how long links fail.
+"""Watches your site while its database fails over, and measures how long links fail or wait.
 
 SHORT-CODE is the last part of a short link. For https://maria.example.com/aB3xK9p it is aB3xK9p.
 It is not your class key.
@@ -15,6 +15,9 @@ Once a second, it asks for two things:
     your link            it is in the cache, so the database is not needed
     a code nobody made   it is never in the cache, so the app must ask the database.
                          "No such link" is the right answer, and proves that the database works.
+
+A failover can be so short that nothing fails. Then look at the slowest answer: somebody waited.
+It only reads. To test that links can be saved again, create one on your site.
 """
 import http.client
 import re
@@ -47,13 +50,15 @@ class Watch:
     def __init__(self, name, right, code):
         self.name, self.right, self.code = name, right, code
         self.asked, self.failures, self.works, self.lock = 0, [], None, threading.Lock()
-        self.newest = 0.0
+        self.newest = self.slowest = 0.0
 
     def check(self, site):
         began = time.time()
         status = ask(site, self.code or "".join(secrets.choice(LETTERS) for _ in range(7)))
+        took = time.time() - began
         with self.lock:
             self.asked += 1
+            self.slowest = max(self.slowest, took)
             if status != self.right:
                 self.failures.append(began)
             # Print only when something changes. An old question that is answered late is no news.
@@ -67,10 +72,12 @@ class Watch:
 
     def summary(self):
         if not self.failures:
-            return f"{self.name:<22} {self.asked} questions, none failed"
+            return (f"{self.name:<22} {self.asked} questions, none failed, "
+                    f"slowest answer {self.slowest:.1f} seconds")
         away = max(self.failures) - min(self.failures) + 1
         return (f"{self.name:<22} {self.asked} questions, {len(self.failures)} failed, "
-                f"all within {away:.0f} seconds")
+                f"all within {away:.0f} seconds, "
+                f"slowest answer {self.slowest:.1f} seconds")
 
 
 def main():
