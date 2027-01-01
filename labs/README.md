@@ -8,7 +8,7 @@ The app stays almost the same from the first lab to the last. Each lab changes w
 
 ![The course at a glance: labs 1 and 2a to 2c by hand, 2d to 2f with Terraform, 2g and 2h with pipelines, then labs 3 to 6 through GitHub only. Below it: what you keep between classes.](course-map.png)
 
-Your instructor gives you a step-by-step guide for each lab. The pages here explain **why**. The guides tell you **how**.
+Your instructor gives you a step-by-step guide for each lab. The pages here explain **why**. The guides tell you **how**. If you are not in a class, see [Use this repository without the course](ON-YOUR-OWN.md).
 
 | Lab | Problem it solves | New services |
 |---|---|---|

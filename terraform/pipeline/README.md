@@ -54,10 +54,13 @@ In your **private** repository, under **Settings**, **Secrets and variables**, *
 
 ## Set it up
 
+Work in your **private** copy of this repository.
+
 1. Run the **Hello** workflow, and copy the line that it prints.
 2. In this folder, copy `terraform.tfvars.example` to `terraform.tfvars`, and replace the example with your line.
-3. Run `terraform init -backend-config=../backend.hcl`, then `terraform apply`. It adds 8 resources. It needs the ECR repository from lab 2b.
-4. Add the values above to GitHub.
+3. Run `../../deploy/create-state-bucket.sh`. It is safe to run again, and it writes the file `backend.hcl` that the next step needs.
+4. Run `terraform init -backend-config=../backend.hcl`, then `terraform apply`. It adds 8 resources. It needs the ECR repository from lab 2b.
+5. Add the values above to GitHub.
 
 If your account already has a GitHub identity provider, AWS refuses a second one. Bring in the one you have, and apply again:
 

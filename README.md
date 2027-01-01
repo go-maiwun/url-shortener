@@ -1,14 +1,26 @@
 # URL shortener
 
-A small Python app for learning AWS. The same code runs in every lab of the course. Only its settings change.
+A small Python app for learning AWS. It makes short links, such as `https://maria.example.com/aB3xK9p`, and sends visitors on to the long address.
 
-**Students:** start with the [lab reading](labs/README.md). It shows all the labs in order, and explains every AWS service and why it is used. Your instructor gives you a step-by-step guide for each lab.
+You run this **same app in six different ways**, from one server to no servers at all. Each design solves a problem of the one before, and brings a new one. The course is about AWS, not about writing code.
+
+![Six designs for the same app. Lab 1 costs $13 a month, lab 2 $109, lab 3 $119, lab 4 $175, lab 5 $77 and lab 6 $8. Each one is good at something, and brings a challenge.](labs/designs.png)
+
+## Start here
+
+| You are | Start with |
+|---|---|
+| **A student** | The [lab reading](labs/README.md). It shows all the labs in order, and explains every AWS service and why it is used. Your instructor gives you a step-by-step guide for each lab |
+| **Here without a class** | [Use this repository without the course](labs/ON-YOUR-OWN.md) |
+| **Only curious about the app** | [Run it on your computer](#run-it-on-your-computer). It is free, and needs no AWS account |
+
+> **Everything that you build in AWS costs money until you delete it,** from 1 to 26 cents an hour. Set a budget alert before you begin, and clean up after every session. `deploy/check-cleanup.sh` shows what is left.
 
 ## Find your way around
 
 | Folder | What is in it |
 |---|---|
-| [`labs/`](labs/README.md) | **Start here.** A reading page, a diagram and notes for each lab |
+| [`labs/`](labs/README.md) | A reading page, a diagram and notes for each lab |
 | [`terraform/`](terraform/README.md) | The AWS design as code, with one complete folder per lab |
 | [`deploy/`](deploy/README.md) | Scripts that set up servers and check your work |
 | `.github/workflows/` | The pipelines, which are [explained here](terraform/pipeline/README.md) |
@@ -161,3 +173,9 @@ You need Postgres (user, password and database all `shortener`) and Redis runnin
 .venv/bin/pip install -r requirements-dev.txt
 .venv/bin/python -m pytest
 ```
+
+## License
+
+You may use, change and share everything in this repository, also in your own classes, under the [MIT License](LICENSE). Keep the license text with your copy. It comes without any warranty: **you pay for what you build in your own AWS account.**
+
+AWS and the names of its services belong to Amazon. This is an independent course, and AWS has not reviewed it.

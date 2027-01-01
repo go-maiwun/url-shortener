@@ -84,7 +84,7 @@ In labs 2d to 2f, you put your own values in `terraform.tfvars` instead.
 
 - Terraform 1.17 or newer, and the AWS CLI 2.32 or newer
 - A Route 53 hosted zone
-- An ECR repository named `url-shortener`, with the app image in it (lab 2b)
+- An ECR repository named `url-shortener`, with the app image in it. You build the image by hand in lab 2b, and GitHub builds it from lab 2h
 
 Terraform only looks up the zone and the repository. It never deletes them.
 
