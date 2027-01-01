@@ -39,7 +39,7 @@ Lambda, API Gateway and DynamoDB all use several zones by themselves, and the si
 
 Most visitors are served quickly, and a rush needs no preparation. But the first visitor after a quiet time waits for the app to start: about 2 seconds in our test. The others waited 36 ms, where the servers of lab 5 took 10 ms. Lab 5 has no slow first visitor.
 
-**Next step:** Give the function more memory, or pay to keep some copies warm.
+**Next step:** Make the app start with less work, or pay to keep some copies warm. More memory hardly helped in our test.
 
 ### Cost optimization: Strong
 

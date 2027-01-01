@@ -31,7 +31,7 @@ Steps 1 to 5 in the diagram are the same as in lab 5. Then:
 - **Why we use it:** you pay only while the app works, and it grows by itself. Ten visitors at the same moment get ten copies of the app.
 - **Remember:**
   - Each copy answers **one visitor at a time**, and is then **frozen** until the next one.
-  - A new copy must first start the app. This is a **cold start**, and that visitor waits longer: about two seconds in our test. The next visitors get a copy that is already warm.
+  - A new copy must first start the app. This is a **cold start**, and that visitor waits longer: about two seconds in our test. The next visitors get a copy that is already warm. The very first start of a new function can take much longer. We once saw 9.6 seconds.
   - Your account has a limit for how many copies may run at the same time. New accounts start with a low one.
 
 ### Amazon API Gateway: the door

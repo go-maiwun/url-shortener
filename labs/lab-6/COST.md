@@ -53,7 +53,7 @@ $69.39 ÷ $1.30 is about **53 million visits a month**, or 20 every second, day 
 
 - **A cold start is on the bill too.** In our test, a normal visit was billed as about 12 ms, and a cold one as 1,500 to 2,300 ms.
 - **Every refused visit that reaches API Gateway costs money too.** WAF stops a flood before that, but only on the way through CloudFront. See [Security](SECURITY.md).
-- **More memory costs more for each second, but the app may need fewer of them.** Measure both before you choose.
+- **More memory costs more for each second, but the app may need fewer of them.** Measure both before you choose. In our test, 1769 MB instead of 512 made a cold start only a little faster (1.3 seconds, not 1.5 to 2.2), and normal visits no faster at all (35 ms, not 36). Each cold start cost two to three times as much.
 - **Logs.** Lambda writes a few lines for every request. The first 5 GB a month are free, and then each GB costs $0.50.
 
 ## Questions

@@ -112,6 +112,14 @@ resource "aws_lambda_alias" "live" {
       additional_version_weights = { (aws_lambda_function.app.version) = var.new_version_percent / 100 }
     }
   }
+
+  # A careful release needs two different versions. Without this check, AWS would refuse it only in the apply.
+  lifecycle {
+    precondition {
+      condition     = !(local.careful && var.new_version_percent > 0 && var.trusted_version == aws_lambda_function.app.version)
+      error_message = "There is no newer version to try. Put the new version of the app in terraform/app-version.txt too."
+    }
+  }
 }
 
 # ---- API Gateway: the door. It takes over the work of the load balancer ----
