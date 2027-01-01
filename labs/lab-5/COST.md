@@ -18,7 +18,9 @@
 
 Leaving it on costs **about $77 a month**. Running it only for a 3-hour class costs **about $0.31** in hourly charges.
 
-DynamoDB does not appear in the table because an idle table costs nothing. The first 25 GB of storage is free, which is enough for tens of millions of links.
+DynamoDB does not appear in the table because an idle table costs almost nothing. The first 25 GB of storage is free, which is enough for tens of millions of links. Keeping backups for every second of the last 35 days costs $0.20 per GB a month, so less than a cent for us.
+
+While the links move in lab 5a, Postgres and the cache still run, and it is about 14 cents an hour.
 
 ## What disappeared since lab 4
 

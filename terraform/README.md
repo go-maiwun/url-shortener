@@ -11,11 +11,12 @@ From lab 2d on, you describe AWS in files, and Terraform builds it.
 | `lab-2/` | The complete lab 2 system | After every class |
 | `lab-3/` | Lab 2, plus a cache. The new parts are in `cache.tf` | After every class |
 | `lab-4/` | Lab 3, behind CloudFront and WAF, with Cognito and Aurora. The new parts are in `edge.tf`, `page.tf`, `signin.tf` and `aurora.tf` | After every class |
+| `lab-5/` | Lab 4, with one DynamoDB table in place of Postgres and the cache. The new parts are in `dynamodb.tf` | After every class |
 | `pipeline/` | Lets your GitHub repository sign in to AWS ([read more](pipeline/README.md)) | Never, until the course is over |
 | `app-version.txt` | One line: which version of the app the servers run ([how to release](pipeline/README.md)) | |
 | `mine/` | Your own work from labs 2d to 2f. You create it, and it is not in the course repository | After every class |
 
-**Each lab has a folder that is complete by itself.** The folder for lab 5 comes later. To see exactly what a lab adds, compare two folders.
+**Each lab has a folder that is complete by itself.** To see exactly what a lab adds, compare two folders.
 
 **All labs share one state,** because they are the same system at different stages, and only one can run at a time. If lab 2 is running and you plan the next lab, Terraform shows only the difference.
 
@@ -28,7 +29,8 @@ From lab 2d on, you describe AWS in files, and Terraform builds it.
 | `network.tf` | VPC, subnets, route tables, internet gateway and NAT Gateway |
 | `security.tf` | The security groups |
 | `database.tf` | The RDS database |
-| `aurora.tf` | From lab 4c: Aurora, and the steps to move the links to it. Nothing in it is built until `database` says `copy` |
+| `aurora.tf` | Lab 4c only: Aurora, and the steps to move the links to it. Nothing in it is built until `database` says `copy` |
+| `dynamodb.tf` | Lab 5: the table, its private route, the permission to use it, and the steps to move the links to it |
 | `iam.tf` | The role that the app servers use |
 | `loadbalancer.tf` | Load balancer, listeners and target group |
 | `servers.tf` | Launch template, Auto Scaling group and log group |
@@ -58,6 +60,7 @@ They are in `variables.tf`, and you change their `default` in a pull request.
 | `token_minutes` | 4b | How long one sign-in works |
 | `token_check` | 4b | Who checks the tokens: `load-balancer`, or `app` if that fails |
 | `database` | 4c | The steps of the move to Aurora: `rds`, `copy`, `switch`, `aurora`. **Set it back to `rds` before you build from nothing** |
+| `storage` | 5a | The steps of the move to DynamoDB: `copy`, `switch`, `dynamodb` |
 
 In labs 2d to 2f, you put your own values in `terraform.tfvars` instead.
 

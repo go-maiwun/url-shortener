@@ -73,6 +73,16 @@ def database_cpu(began, ended):
     return f"{statistics.mean(points):.0f}% on average, {max(points):.0f}% at most"
 
 
+def uses_dynamodb(site, code):
+    """Ask the app where it keeps its links. A + behind a short link shows that (lab 5)."""
+    try:
+        connection = http.client.HTTPSConnection(site, timeout=10)
+        connection.request("GET", f"/{code}+", headers=HEADERS)
+        return json.loads(connection.getresponse().read()).get("storage") == "dynamodb"
+    except (OSError, ValueError, http.client.HTTPException):
+        return False
+
+
 def main():
     if len(sys.argv) < 3:
         sys.exit(__doc__)
@@ -117,7 +127,9 @@ def main():
         asked = sum(n for answer, n in cache.items() if answer != "HIT")
         print("Cache               " + ", ".join(f"{answer}: {n:,}" for answer, n in cache.most_common()))
         print(f"Asked the database  {asked:,} times ({100 * asked / max(1, sum(cache.values())):.1f}% of visits)")
-    if seconds >= 120:
+    if cache and set(cache) == {"OFF"} and uses_dynamodb(site, code):
+        print("Database CPU        there is none. DynamoDB has no server that you can see")
+    elif seconds >= 120:
         print("Database CPU        " + database_cpu(began, ended))
     if len(results) < 0.9 * rate * seconds:
         print("\nThe test could not keep up. Try again with fewer visits a second, such as:"

@@ -33,6 +33,8 @@ look "Kept Aurora backups" rds describe-db-cluster-automated-backups --query "DB
 look "Kept database backups" rds describe-db-instance-automated-backups --query "DBInstanceAutomatedBackups[?starts_with(DBInstanceIdentifier,'shortener')].DBInstanceIdentifier"
 look "Database subnet groups" rds describe-db-subnet-groups --query "DBSubnetGroups[?starts_with(DBSubnetGroupName,'shortener')].DBSubnetGroupName"
 look "Database secrets" secretsmanager list-secrets --query "SecretList[?starts_with(Name,'rds')].Name"
+look "DynamoDB tables" dynamodb list-tables --query "TableNames[?starts_with(@,'links')]"
+look "Private routes to AWS services" ec2 describe-vpc-endpoints --filters "Name=tag:Name,Values=shortener-*" --query "VpcEndpoints[].VpcEndpointId"
 look "Caches" elasticache describe-replication-groups --query "ReplicationGroups[?starts_with(ReplicationGroupId,'shortener')].[ReplicationGroupId,Status]"
 look "Cache subnet groups" elasticache describe-cache-subnet-groups --query "CacheSubnetGroups[?starts_with(CacheSubnetGroupName,'shortener')].CacheSubnetGroupName"
 look "CloudFront" cloudfront list-distributions --query "DistributionList.Items[?starts_with(Comment,'shortener')].[Id,Status]"

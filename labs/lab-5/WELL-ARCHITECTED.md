@@ -21,7 +21,9 @@ The [AWS Well-Architected Framework](https://docs.aws.amazon.com/wellarchitected
 
 The easiest database to run: no servers, versions or failovers. The rest is the same as lab 4, and there is less code to look after.
 
-**Next step:** Add alarms for rejected requests and unusual table activity.
+One alarm reports requests that the table refuses. There is no CPU or disk to watch.
+
+**Next step:** Add an alarm for unusual activity, because every request costs money.
 
 ### Security: Good
 
@@ -31,9 +33,9 @@ No database password exists. IAM limits each server to three actions on one tabl
 
 ### Reliability: Good
 
-DynamoDB spreads data across three zones without any setup. The single NAT Gateway and single Region remain.
+DynamoDB spreads data across three zones without any setup, and you can go back to any second of the last 35 days. The single NAT Gateway and single Region remain.
 
-**Next step:** Turn on point-in-time recovery. If you need a second Region, look at global tables.
+**Next step:** If you need a second Region, look at global tables.
 
 ### Performance efficiency: Strong
 

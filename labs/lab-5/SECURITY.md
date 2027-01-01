@@ -55,7 +55,7 @@ A gateway endpoint has its own policy. By default it allows everything. You can 
 | Gap | What production would do |
 |---|---|
 | The endpoint policy is open by default | Limit it to this table |
-| The table can be deleted by an administrator's mistake | Turn on deletion protection and point-in-time recovery |
+| The table can be deleted by an administrator's mistake. We leave it so, because `terraform destroy` must work in class | Turn on deletion protection |
 | Reads and writes of items are not in CloudTrail by default | Turn on data events for the table |
 | The sign-in gaps from lab 4 remain | See [lab 4](../lab-4/SECURITY.md) |
 

@@ -16,6 +16,7 @@ Every cost page uses these prices. They are list prices for US East (N. Virginia
 | Aurora serverless (Standard) | $0.12 per ACU an hour, $0.10 per GB a month, $0.20 per million I/O requests | [Aurora](https://aws.amazon.com/rds/aurora/pricing/) |
 | DynamoDB on-demand | $0.125 per million read units, $0.625 per million write units | [DynamoDB](https://aws.amazon.com/dynamodb/pricing/) |
 | DynamoDB storage | $0.25 per GB a month after the first 25 GB | [DynamoDB](https://aws.amazon.com/dynamodb/pricing/) |
+| DynamoDB point-in-time recovery | $0.20 per GB a month | [DynamoDB](https://aws.amazon.com/dynamodb/pricing/) |
 | AWS WAF, from 1 February 2027 | $0.01 an hour per protected resource, plus $0.60 per million requests | [WAF](https://aws.amazon.com/waf/pricing/) |
 | CloudFront | First 1 TB and 10 million requests a month free | [CloudFront](https://aws.amazon.com/cloudfront/pricing/) |
 | Cognito, Lite and Essentials | First 10,000 active users a month free | [Cognito](https://aws.amazon.com/cognito/pricing/) |

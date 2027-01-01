@@ -2,7 +2,12 @@
 
 ![Architecture for lab 5](architecture.png)
 
-> **How you build it:** with Terraform, through pull requests, as in labs 2g and 2h. The folder `terraform/lab-5` and the step-by-step guide are not ready yet. Read this page now to understand the design.
+> **How you build it:** with Terraform, through pull requests, as in labs 2g and 2h. The code is in [`terraform/lab-5`](../../terraform/README.md).
+
+| Session | What you do | After it |
+|---|---|---|
+| **5a: One table** | Move the links to DynamoDB without losing any, then delete Postgres, the cache and the password | You know what you can leave out |
+| **5b: Live with it** | Ask a question that the table can't answer easily, repair a mistake, and compare all five designs. *Coming next* | You can choose a design, and say why |
 
 **Go deeper:** [Security](SECURITY.md) · [Networking](NETWORKING.md) · [Cost](COST.md) · [Well-Architected](WELL-ARCHITECTED.md)
 
@@ -28,11 +33,19 @@ Steps 1 to 7 in the diagram are the same as in lab 4. Then:
   - Data is copied across three Availability Zones automatically. A normal read can miss a change made a moment ago, so the app checks once more with a **strongly consistent** read before it says a link does not exist.
   - You must know your questions in advance. "Find the link for this code" is easy. "Show the ten most popular links this month" would need extra design. In Postgres, it is one query.
 
+![The app asks for one code. The key tells DynamoDB which part of the table holds it, so it looks in one place. A question without a key, such as the most popular links, must read every part.](one-key.png)
+
 ### VPC gateway endpoint: the private route
 
 - **What it is:** an entry in your route table that sends DynamoDB traffic directly from your VPC to DynamoDB.
 - **Why we use it:** DynamoDB is not inside your VPC. Without the endpoint, this traffic would go through the NAT Gateway, which charges for each gigabyte. The gateway endpoint is free.
 - **Remember:** gateway endpoints exist only for DynamoDB and S3.
+
+## How the links move
+
+A snapshot of Postgres can't become a DynamoDB table, because the two store data in completely different ways. So a script reads every link and writes it to the table. It can run again, and then it adds only what is missing. **That is how the move loses no link,** unlike the one in lab 4c.
+
+![Four steps. Build the table and copy. Switch the app, and the links made since the first copy are missing. Copy again, and no link is lost. Then remove Postgres, the cache and the password.](move-to-dynamodb.png)
 
 ## What disappeared, and why
 
@@ -56,6 +69,15 @@ Steps 1 to 7 in the diagram are the same as in lab 4. Then:
 | IAM | Now also allows reading and writing this one table |
 | ECR | Holds the same app image. Only a setting changed |
 | Systems Manager, CloudWatch | Terminal access and logs |
+
+## Every solution brings a new challenge
+
+| You gained | It brought |
+|---|---|
+| No database server, no version and no failover | You can't look inside, and it exists only on AWS |
+| Fast answers without a cache | Only for questions that start with the key |
+| No password to store or change | The IAM policy is now the only lock, so every word in it counts |
+| A bill that follows the visitors | An attacker who sends many requests also makes the bill grow |
 
 ## Which design is better?
 

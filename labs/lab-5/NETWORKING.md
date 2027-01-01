@@ -14,7 +14,7 @@ VPC: `10.0.0.0/16`
 | App (private) | `10.0.10.0/24` | `10.0.11.0/24` | `10.0.12.0/24` | EC2 servers |
 | Load balancer (private) | `10.0.30.0/24` | `10.0.31.0/24` | `10.0.32.0/24` | Internal load balancer |
 
-The data subnets are no longer needed.
+The data subnets are gone. They disappear in the last step of lab 5a, together with Postgres and the cache.
 
 ## Route table for the app subnets
 

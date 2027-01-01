@@ -10,7 +10,7 @@ The app stays almost the same from the first lab to the last. Each lab changes w
 
 Your instructor gives you a step-by-step guide for each lab. The pages here explain **why**. The guides tell you **how**.
 
-**Lab 5 is for reading for now.** Its code and guides come next.
+**Session 5b is not ready yet.** It comes next, and it is the last one.
 
 | Lab | Problem it solves | New services |
 |---|---|---|
@@ -43,6 +43,7 @@ Each session ends at a safe place to stop.
 | 4a: Move to the edge | Measure from far away, add CloudFront, WAF and S3, and measure again | Pipeline |
 | 4b: A sign-in for everyone | Replace the class key with Cognito, try false tokens, and disable an account | Pull requests |
 | 4c: A stronger database | Move the links to Aurora in small steps, then make the writer fail | Pull requests |
+| 5a: One table | Move the links to DynamoDB without losing any, and delete what you no longer need | Pull requests |
 
 ## Every solution brings a new challenge
 
