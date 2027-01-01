@@ -18,6 +18,22 @@ You also learn to choose. The biggest design here is not the best one, and you w
 
 I built and ran every lab on a real AWS account before giving it to my students. This is the course I wish somebody had given me.
 
+## What you will be able to do
+
+**You arrive able to launch a server. You leave able to be responsible for a system.**
+
+By the end, you can:
+
+- **Build** the same system by hand, with Terraform, and through a pipeline, and say when each one makes sense.
+- **Notice** that something is wrong, even when every alarm is green.
+- **Recover** from a dead server, a deleted link, a leaked key and a lost Region.
+- **Change** a running system safely: read the plan first, release in small steps, and go back when it fails.
+- **Protect** it: give each part only the permissions it needs, and check that the locks really hold.
+- **Measure** before you decide, and explain what a design costs and why.
+- **Choose** between six designs for a real company, and defend your choice.
+
+This course does not prepare you for a certification, and you will not know every AWS service. You will know how to ask the question that matters for any of them: **what new problem does this give me, and is it easier to live with than the old one?**
+
 ## Start here
 
 | You are | Start with |
