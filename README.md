@@ -6,6 +6,18 @@ You run this **same app in six different ways**, from one server to no servers a
 
 ![Six designs for the same app. Lab 1 costs $13 a month, lab 2 $109, lab 3 $119, lab 4 $175, lab 5 $77 and lab 6 $8. Each one is good at something, and brings a challenge.](labs/designs.png)
 
+## Why I built this course
+
+I teach cloud engineering, and these are the labs I use in my own class.
+
+Many people can launch a server in AWS. Far fewer know what to do when it stops at night, when a password leaks, or when somebody deletes the wrong thing. **That second part is the job,** so that is what I teach.
+
+In these labs, getting it to work is only the beginning. You break it, find out why, repair it, measure it, pay for it, and take it down again.
+
+You also learn to choose. The biggest design here is not the best one, and you will delete most of it. **Every solution brings a new challenge,** and an engineer knows which one is easier to live with.
+
+I built and ran every lab on a real AWS account before giving it to my students. This is the course I wish somebody had given me.
+
 ## Start here
 
 | You are | Start with |
