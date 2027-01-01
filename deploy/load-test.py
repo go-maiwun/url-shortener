@@ -26,6 +26,7 @@ from collections import Counter
 from datetime import datetime, timedelta, timezone
 
 THREADS = 40
+versions = Counter()                                 # which version of the app answered
 copies = set()                                       # who answered: servers, or copies of the app on Lambda
 LETTERS = string.ascii_letters + string.digits
 HEADERS = {"User-Agent": "shortener-load-test"}      # WAF (lab 4) refuses visitors that do not say who they are
@@ -49,6 +50,7 @@ def visitor(number, site, code, rate, start, seconds, results):
             reply.read()
             results.append((time.monotonic() - began, reply.status, reply.getheader("X-Cache-Status")))
             copies.add(reply.getheader("X-Instance-Id") or "")
+            versions[reply.getheader("X-App-Version")] += 1
         except (OSError, http.client.HTTPException):
             connection = None                       # open a new connection for the next visit
             results.append((time.monotonic() - began, "no answer", None))
@@ -98,7 +100,8 @@ def main():
         check.request("HEAD", f"/{code}", headers=HEADERS)
         status = check.getresponse().status
         if status == 403:
-            sys.exit("WAF is still blocking you, because of the last test. Wait two minutes, and try again.")
+            sys.exit("You are blocked. After a big test, WAF does that: wait two minutes, and try again. "
+                     "At API Gateway's own address (lab 6b), it means that the door is locked.")
         if status != 302:
             sys.exit(f"https://{site}/{code} answered {status}, not 302.\n"
                      "SHORT-CODE is the last 7 characters of a short link, not your class key. "
@@ -121,11 +124,16 @@ def main():
     print("Answers             " + ", ".join(f"{status}: {n:,}" for status, n in answers.most_common()))
     if answers[403]:
         print(f"Blocked by WAF      {answers[403]:,} ({100 * answers[403] / len(results):.0f}% of visits). These never reached your servers")
+    if answers[429]:
+        print(f"Refused             {answers[429]:,} ({100 * answers[429] / len(results):.0f}% of visits) by API Gateway. The app never started for them")
     print(f"Half were faster    {times[len(times) // 2]:.0f} ms")
     print(f"95% were faster     {times[int(len(times) * 0.95)]:.0f} ms")
     if any(name.startswith("lambda-") for name in copies):      # lab 6: a cold start shows up here
         print(f"The slowest         {times[-1]:.0f} ms")
         print(f"Copies of the app   {len(copies - {''})} on Lambda answered")
+        known = {version: n for version, n in versions.items() if version}
+        if len(known) > 1:                                      # lab 6b: a careful release
+            print("Versions            " + ", ".join(f"{v}: {100 * n / sum(known.values()):.0f}%" for v, n in known.items()))
     if code == "random":
         print("Asked the database  every visit, because these codes do not exist")
     else:

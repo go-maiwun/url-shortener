@@ -172,6 +172,16 @@ resource "aws_cloudfront_distribution" "main" {
       origin_id   = "lambda"
       domain_name = trimprefix(aws_apigatewayv2_api.main.api_endpoint, "https://")
 
+      # Lab 6b: CloudFront adds the secret to every request. Visitors never see it, and can't replace it.
+      dynamic "custom_header" {
+        for_each = var.second_door == "open" ? [] : ["X-Origin-Secret"]
+
+        content {
+          name  = custom_header.value
+          value = local.door_secret
+        }
+      }
+
       custom_origin_config {
         http_port              = 80
         https_port             = 443

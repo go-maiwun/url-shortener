@@ -15,6 +15,11 @@ output "api" {
   value       = aws_apigatewayv2_api.main.api_endpoint
 }
 
+output "function_version" {
+  description = "The number of the newest version of the function. You need it for a careful release in lab 6b"
+  value       = aws_lambda_function.app.version
+}
+
 output "cloudfront" {
   description = "CloudFront's own name for your site"
   value       = aws_cloudfront_distribution.main.domain_name

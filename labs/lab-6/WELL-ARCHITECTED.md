@@ -25,9 +25,9 @@ There is very little left to run: 37 parts in Terraform, where lab 5 had 75. Eve
 
 ### Security: Good
 
-There is no operating system to update, and the role is the smallest of the whole course. The second door is the weak point until you close it in lab 6b.
+There is no operating system to update, and the role is the smallest of the whole course. The second door is the weak point, and you close it in lab 6b.
 
-**Next step:** Close it, and scan the image for known problems.
+**Next step:** Scan the image for known problems.
 
 ### Reliability: Good
 
@@ -37,7 +37,7 @@ Lambda, API Gateway and DynamoDB all use several zones by themselves, and the si
 
 ### Performance efficiency: Good
 
-Most visitors are served quickly, and a rush needs no preparation. But the first visitor after a quiet time waits for the app to start. Lab 5 had no such visitor.
+Most visitors are served quickly, and a rush needs no preparation. But the first visitor after a quiet time waits for the app to start: about 2 seconds in our test. The others waited 36 ms, where the servers of lab 5 took 10 ms. Lab 5 has no slow first visitor.
 
 **Next step:** Give the function more memory, or pay to keep some copies warm.
 
@@ -45,7 +45,7 @@ Most visitors are served quickly, and a rush needs no preparation. But the first
 
 About $8 a month with no visitors, and a few dollars for each million visits.
 
-**Next step:** Compare with servers again when you pass 48 million visits a month.
+**Next step:** Compare with servers again when you pass 53 million visits a month.
 
 ### Sustainability: Strong
 

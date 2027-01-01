@@ -10,6 +10,13 @@
 locals {
   has_servers = var.compute != "lambda"
   use_lambda  = var.compute != "add"
+
+  # Lab 6b: the secret that only CloudFront and the app know. It is made from your class key, so
+  # nobody can guess it, and nobody can work out the class key from it.
+  door_secret = sha256("second door, ${var.class_key}")
+
+  # Lab 6b: is a careful release going on?
+  careful = var.trusted_version != ""
 }
 
 # ---- What the function may do ----
@@ -75,6 +82,9 @@ resource "aws_lambda_function" "app" {
       AWS_LWA_READINESS_CHECK_PATH = "/healthz"
       },
       local.cognito ? { AUTH_MODE = "gateway" } : { AUTH_MODE = "key", CLASS_KEY = var.class_key },
+
+      # Lab 6b: refuse everyone who did not come through CloudFront.
+      var.second_door == "locked" ? { ORIGIN_SECRET = local.door_secret } : {},
     )
   }
 
@@ -88,11 +98,20 @@ resource "aws_lambda_function" "app" {
 }
 
 # A name for "the version that visitors get". API Gateway calls this name, and never a number.
+# Lab 6b: with a trusted version, most visitors keep that one, and a few of 100 try the newest.
 resource "aws_lambda_alias" "live" {
   name             = "live"
   description      = "The version that visitors get"
   function_name    = aws_lambda_function.app.function_name
-  function_version = aws_lambda_function.app.version
+  function_version = local.careful ? var.trusted_version : aws_lambda_function.app.version
+
+  dynamic "routing_config" {
+    for_each = local.careful && var.new_version_percent > 0 ? [1] : []
+
+    content {
+      additional_version_weights = { (aws_lambda_function.app.version) = var.new_version_percent / 100 }
+    }
+  }
 }
 
 # ---- API Gateway: the door. It takes over the work of the load balancer ----
@@ -163,8 +182,8 @@ resource "aws_apigatewayv2_stage" "main" {
 
   # More visits than this get the answer 429, and don't start the function. It also limits the bill.
   default_route_settings {
-    throttling_rate_limit  = 200 # a second
-    throttling_burst_limit = 200 # at the same moment
+    throttling_rate_limit  = var.visits_per_second
+    throttling_burst_limit = var.visits_per_second # at the same moment
   }
 }
 

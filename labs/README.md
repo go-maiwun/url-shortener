@@ -6,11 +6,9 @@ The app stays almost the same from the first lab to the last. Each lab changes w
 
 **How you build also changes.** Lab 1 and the first half of lab 2 are by hand. Then you build lab 2 again with [Terraform](../terraform/README.md), and a [pipeline](../terraform/pipeline/README.md) runs it from there on.
 
-![The course at a glance: labs 1 and 2a to 2c by hand, 2d to 2f with Terraform, 2g and 2h with pipelines, then labs 3 to 6 through GitHub only. Session 6b is coming next. Below it: what you keep between classes.](course-map.png)
+![The course at a glance: labs 1 and 2a to 2c by hand, 2d to 2f with Terraform, 2g and 2h with pipelines, then labs 3 to 6 through GitHub only. Below it: what you keep between classes.](course-map.png)
 
 Your instructor gives you a step-by-step guide for each lab. The pages here explain **why**. The guides tell you **how**.
-
-**Session 6b is not ready yet.** It comes next, and it is the last one.
 
 | Lab | Problem it solves | New services |
 |---|---|---|
@@ -47,7 +45,7 @@ Each session ends at a safe place to stop.
 | 5a: One table | Move the links to DynamoDB without losing any, and delete what you no longer need | Pull requests |
 | 5b: Live with one table | Ask the table a hard question, try to steal the links from a server, and get a deleted link back | Pipeline |
 | 6a: Remove the servers | Run the same app on Lambda, switch the visitors over, and delete the servers and the network | Pull requests |
-| 6b: Live with it, and finish. *Coming next* | Find the limits, compare all six designs, and clean up for good | Pull requests |
+| 6b: Live with it, and finish | Find the limits, close a second door, release with care, compare all six designs, and clean up for good | Pull requests |
 
 ## Every solution brings a new challenge
 

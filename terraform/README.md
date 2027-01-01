@@ -65,6 +65,9 @@ They are in `variables.tf`, and you change their `default` in a pull request.
 | `storage` | 5a | The steps of the move to DynamoDB: `copy`, `switch`, `dynamodb` |
 | `compute` | 6a | The steps of the move to Lambda: `add`, `switch`, `lambda` |
 | `memory` | 6b | How much memory each copy of the app gets on Lambda |
+| `visits_per_second` | 6b | API Gateway refuses visits above this number |
+| `second_door` | 6b | The steps to close API Gateway's own address: `open`, `key`, `locked` |
+| `trusted_version`, `new_version_percent` | 6b | A careful release: who keeps the old version, and how many visitors try the new one |
 
 In labs 2d to 2f, you put your own values in `terraform.tfvars` instead.
 

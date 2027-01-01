@@ -18,7 +18,7 @@
 | From | To | How it finds it | Why it is let in |
 |---|---|---|---|
 | Visitor | CloudFront | DNS: your own address | Everybody may |
-| CloudFront | API Gateway | The API's own public name | Everybody may, until you close this door in lab 6b |
+| CloudFront | API Gateway | The API's own public name | Everybody may. From lab 6b, CloudFront must show a secret |
 | API Gateway | Lambda | The name of the function | A policy on the function names this API |
 | Lambda | DynamoDB | DynamoDB's normal public name | The function's role |
 

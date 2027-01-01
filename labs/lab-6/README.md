@@ -7,7 +7,7 @@
 | Session | What you do | After it |
 |---|---|---|
 | **6a: Remove the servers** | Run the same app on Lambda, switch the visitors over, then delete the servers and the whole network | You pay almost nothing when nobody visits |
-| **6b: Live with it, and finish** | Find the limits, compare all six designs, and clean up for good. *Coming next* | You can choose a design, and say why |
+| **6b: Live with it, and finish** | Find the limits, close a second door and release with care. Then compare all six designs, and clean up for good | You can choose a design, and say why |
 
 **Go deeper:** [Security](SECURITY.md) · [Networking](NETWORKING.md) · [Cost](COST.md) · [Well-Architected](WELL-ARCHITECTED.md)
 
@@ -31,7 +31,7 @@ Steps 1 to 5 in the diagram are the same as in lab 5. Then:
 - **Why we use it:** you pay only while the app works, and it grows by itself. Ten visitors at the same moment get ten copies of the app.
 - **Remember:**
   - Each copy answers **one visitor at a time**, and is then **frozen** until the next one.
-  - A new copy must first start the app. This is a **cold start**, and that visitor waits longer. The next visitors get a copy that is already warm.
+  - A new copy must first start the app. This is a **cold start**, and that visitor waits longer: about two seconds in our test. The next visitors get a copy that is already warm.
   - Your account has a limit for how many copies may run at the same time. New accounts start with a low one.
 
 ### Amazon API Gateway: the door
@@ -58,6 +58,8 @@ The links stay where they are. The servers and Lambda use the same table, so bot
 
 ![Three steps. Add: Lambda is built next to the servers. Switch: CloudFront sends the visitors to Lambda, and the servers are still there. Remove: the servers and the whole network are deleted.](move-to-lambda.png)
 
+In our test, half of the visitors waited less than 36 ms with Lambda, and 10 ms with the servers. The app itself was as quick as before. The rest is the longer way: every visit now goes over the internet to API Gateway, which then starts the function.
+
 ## What disappeared, and who does its work now
 
 | Removed | Who does it now |
@@ -68,6 +70,26 @@ The links stay where they are. The servers and Lambda use the same table, so bot
 | VPC, subnets and security groups | Nobody. There is nothing of yours to put in a network |
 | NAT Gateway and gateway endpoint | Nobody. Lambda reaches AWS services directly |
 | Session Manager | Nobody. There is no server to log in to. You have only the logs |
+
+## A flood of visits
+
+Lambda grows by itself, so something else must say "enough". Each service on the way has its own limit:
+
+![WAF counts each address. API Gateway counts all visits together, and refuses those above your limit. Lambda refuses when your account's limit is reached. DynamoDB takes them all, and charges for each.](flood.png)
+
+The setting is `visits_per_second`. In session 6b, you set it very low, and see who gets refused.
+
+## The second door
+
+API Gateway's own address goes around CloudFront and WAF. You close it with a secret, in two steps:
+
+![First everybody gets in through both doors. Then CloudFront starts to show a secret. Then the app lets in only who shows it, and an attacker gets 403.](second-door.png)
+
+## A careful release
+
+Lambda keeps every version of the function. So you can let a few visitors try the new one, while the others stay with the version that you trust:
+
+![Before: everybody gets version 4. Then 10 percent try version 5. If something is wrong, everybody goes back to version 4 in a few seconds. If all is well, everybody gets version 5.](careful-release.png)
 
 ## Services you already know
 
@@ -90,6 +112,12 @@ The links stay where they are. The servers and Lambda use the same table, so bot
 | No servers to update or repair | You can't log in and look. You have only logs and numbers |
 | No network to build | API Gateway has a public door of its own, and WAF does not guard it |
 | A bill that follows the visitors | With very many visitors, servers are cheaper |
+
+## The last cleanup
+
+After session 6b, the things that you kept during the course go too. The order matters:
+
+![First the lab, then the GitHub roles, then the images and the state bucket, and last the hosted zone, if you want.](last-cleanup.png)
 
 ## Check your understanding
 

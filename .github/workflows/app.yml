@@ -67,10 +67,11 @@ jobs:
         run: python -m pytest -q
 
       # The version is the start of the commit's ID, so you can always find the code that made it.
+      # Docker likes to add a note about how it made the image. Lambda (lab 6) refuses such images, so: no note.
       - name: Build the image
         run: |
           echo "VERSION=${GITHUB_SHA::7}" >> "$GITHUB_ENV"
-          docker build -q -t "app:${GITHUB_SHA::7}" --build-arg "VERSION=${GITHUB_SHA::7}" .
+          docker build -q --provenance=false -t "app:${GITHUB_SHA::7}" --build-arg "VERSION=${GITHUB_SHA::7}" .
 
       # An image can build well and still not start, so start it once and ask it something.
       - name: Start the image

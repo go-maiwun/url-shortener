@@ -46,14 +46,21 @@ CloudFront reaches API Gateway over the internet, at an address like `https://ab
 
 **What an attacker can do there:** send visits that WAF never sees. They still can't create links without a sign-in.
 
-**What limits it now:** API Gateway refuses more than 200 visits a second. In session 6b, you close the door with a secret that only CloudFront knows.
+**What limits it now:** API Gateway refuses more than 200 visits a second. In session 6b, you also close the door, with a secret that CloudFront adds to every request. The app refuses everyone who doesn't show it.
+
+![Three steps: open, key, locked. CloudFront learns the secret first, and only then does the app ask for it.](second-door.png)
+
+Two limits of this way:
+
+- The app itself refuses, so each refused visit still costs a little.
+- The secret is in the settings of the function and of CloudFront. Everyone who may look at those settings can read it. To change it, you change the class key, and repeat the two steps.
 
 ## Known gaps
 
 | Gap | What production would do |
 |---|---|
-| The second door is open until session 6b | Close it, and never share the address |
-| The environment variables of a function are visible to everyone who may look at it | Keep real secrets in Secrets Manager. Ours holds none |
+| The second door needs a secret, and refuses late | Use a private connection, such as a Lambda function address that only CloudFront may use |
+| The environment variables of a function are visible to everyone who may look at it | Keep real secrets in Secrets Manager. Ours holds one from session 6b: the secret of the second door |
 | Nobody checks the image for known problems | Turn on image scanning in ECR |
 | The sign-in gaps from lab 4 remain | See [lab 4](../lab-4/SECURITY.md) |
 

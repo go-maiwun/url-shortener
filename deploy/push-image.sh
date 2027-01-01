@@ -16,6 +16,8 @@ IMAGE=$REGISTRY/$REPOSITORY:$TAG
 echo "==> Signing in to ECR"
 aws ecr get-login-password --region "$REGION" | docker login --username AWS --password-stdin "$REGISTRY"
 echo "==> Building"
+# Docker likes to add a note about how it made the image. Lambda (lab 6) refuses such images, so: no note.
+export BUILDX_NO_DEFAULT_ATTESTATIONS=1
 docker build -q -t "$IMAGE" .
 echo "==> Pushing"
 docker push -q "$IMAGE"

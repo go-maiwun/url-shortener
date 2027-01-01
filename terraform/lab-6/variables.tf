@@ -108,3 +108,47 @@ variable "memory" {
     error_message = "Use a whole number from 256 to 3008."
   }
 }
+
+variable "visits_per_second" {
+  description = "API Gateway refuses visits above this number with the answer 429, and does not start the app. New in lab 6"
+  type        = number
+  default     = 200
+
+  validation {
+    condition     = var.visits_per_second >= 1 && floor(var.visits_per_second) == var.visits_per_second
+    error_message = "Use a whole number, 1 or more."
+  }
+}
+
+variable "second_door" {
+  description = "API Gateway's own address, which WAF does not guard: open, key (CloudFront starts to send a secret) or locked (the app refuses everyone without it). Go one step at a time. New in lab 6b"
+  type        = string
+  default     = "open"
+
+  validation {
+    condition     = contains(["open", "key", "locked"], var.second_door)
+    error_message = "Use open, key or locked."
+  }
+}
+
+variable "trusted_version" {
+  description = "For a careful release: the number of the function version that most visitors keep, such as 4. Empty means that everybody gets the newest one. New in lab 6b"
+  type        = string
+  default     = ""
+
+  validation {
+    condition     = can(regex("^[0-9]*$", var.trusted_version))
+    error_message = "Use only the number, such as 4, or leave it empty."
+  }
+}
+
+variable "new_version_percent" {
+  description = "For a careful release: how many of 100 visitors get the newest version. It counts only when trusted_version has a number. New in lab 6b"
+  type        = number
+  default     = 10
+
+  validation {
+    condition     = var.new_version_percent >= 0 && var.new_version_percent <= 99
+    error_message = "Use a number from 0 to 99. To give it to everybody, leave trusted_version empty."
+  }
+}
