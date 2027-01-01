@@ -1,5 +1,5 @@
 #!/bin/bash
-# Lists anything left from labs 2 to 5. Run it after "terraform destroy", or after deleting things by hand.
+# Lists anything left from lab 2 and every later lab. Run it after "terraform destroy", or after deleting things by hand.
 # It only looks and never changes anything. The hosted zone, the ECR repository and the state bucket
 # are kept on purpose, so it does not mention them.
 #
@@ -51,7 +51,7 @@ look "Log groups" logs describe-log-groups --log-group-name-prefix shortener --q
 look "IAM roles" iam list-roles --query "Roles[?starts_with(RoleName,'shortener')].RoleName"
 look "VPC" ec2 describe-vpcs --filters "Name=tag:Name,Values=shortener-vpc" --query "Vpcs[].VpcId"
 
-# What you kept on purpose during the course. At the end of lab 5b, deploy/finish-course.sh deletes most of it.
+# What you kept on purpose during the course. At the very end, deploy/finish-course.sh deletes most of it.
 if [ "${1:-}" = --all ]; then
   echo
   echo "Kept during the course:"

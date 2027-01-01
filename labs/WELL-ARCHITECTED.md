@@ -22,9 +22,9 @@ AWS created the framework to help people judge a design in a consistent way. It 
 
 We rate each design as if it were **a small public service**. A different need would change the ratings. AWS does not publish scores like these: a real review answers detailed questions and lists the risks it finds. You are expected to **disagree with some of ours**.
 
-## All five labs side by side
+## The labs side by side
 
-These ratings are for the finished design of each lab. What each one costs is in the [lab reading](README.md#compare-the-five-designs).
+These ratings are for the finished design of each lab. What each one costs is in the [lab reading](README.md#compare-the-designs).
 
 | Pillar | Lab 1 | Lab 2 | Lab 3 | Lab 4 | Lab 5 |
 |---|---|---|---|---|---|

@@ -6,9 +6,11 @@ The app stays almost the same from the first lab to the last. Each lab changes w
 
 **How you build also changes.** Lab 1 and the first half of lab 2 are by hand. Then you build lab 2 again with [Terraform](../terraform/README.md), and a [pipeline](../terraform/pipeline/README.md) runs it from there on.
 
-![The course at a glance: labs 1 and 2a to 2c by hand, 2d to 2f with Terraform, 2g and 2h with pipelines, then labs 3 to 5 through GitHub only. Below it: what you keep between classes.](course-map.png)
+![The course at a glance: labs 1 and 2a to 2c by hand, 2d to 2f with Terraform, 2g and 2h with pipelines, then labs 3 to 6 through GitHub only. Lab 6 is coming next. Below it: what you keep between classes.](course-map.png)
 
 Your instructor gives you a step-by-step guide for each lab. The pages here explain **why**. The guides tell you **how**.
+
+**Lab 6 is not ready yet.** It comes next, and it is the last one.
 
 | Lab | Problem it solves | New services |
 |---|---|---|
@@ -17,6 +19,7 @@ Your instructor gives you a step-by-step guide for each lab. The pages here expl
 | [3. Cache](lab-3/README.md) | Popular links overload the database | ElastiCache |
 | [4. CloudFront and Aurora](lab-4/README.md) | Distant users are slow, and there is no real sign-in | CloudFront, WAF, S3, Cognito, Aurora |
 | [5. DynamoDB](lab-5/README.md) | Do we need a relational database at all? | DynamoDB, VPC gateway endpoint |
+| 6. Serverless. *Coming next* | The servers and the network cost the same, even when nobody visits | Lambda, API Gateway |
 
 ## The sessions
 
@@ -42,7 +45,9 @@ Each session ends at a safe place to stop.
 | 4b: A sign-in for everyone | Replace the class key with Cognito, try false tokens, and disable an account | Pull requests |
 | 4c: A stronger database | Move the links to Aurora in small steps, then make the writer fail | Pull requests |
 | 5a: One table | Move the links to DynamoDB without losing any, and delete what you no longer need | Pull requests |
-| 5b: Live with it | Ask the table a hard question, get a deleted link back, choose between all five designs, and clean up for good | Pipeline |
+| 5b: Live with one table | Ask the table a hard question, try to steal the links from a server, and get a deleted link back | Pipeline |
+| 6a: Remove the servers. *Coming next* | Run the same app without servers or a network of your own | Pull requests |
+| 6b: Live with it, and finish. *Coming next* | Find the limits, compare all six designs, and clean up for good | Pull requests |
 
 ## Every solution brings a new challenge
 
@@ -56,6 +61,7 @@ No design is simply "better". Each one removes a problem and hands you another. 
 | 3 | A cache in front of the database | Two copies of the data. Which one is right, and what happens when the cache is down? |
 | 4 | Edge locations, a real sign-in, and a database that repairs itself | A problem can hide in many more places, and it costs the most |
 | 5 | A database with no servers to manage | You must know your questions before you design the table |
+| 6 | *Coming next:* no servers at all | |
 
 When someone recommends a solution, ask: **what new problem will it give me, and is that one easier to live with?**
 
@@ -74,9 +80,9 @@ Each lab also has four shorter pages. Each ends with questions or exercises.
 - **Security** is written for future security engineers, and **Networking** for future network engineers.
 - **Cost** and **Well-Architected** are for everyone.
 
-## Compare the five designs
+## Compare the designs
 
-![Five designs for the same app. Lab 1 costs $13 a month, lab 2 $109, lab 3 $119, lab 4 $175 and lab 5 $77. Each one is good at something, and brings a challenge.](five-designs.png)
+![The five designs so far, for the same app. Lab 1 costs $13 a month, lab 2 $109, lab 3 $119, lab 4 $175 and lab 5 $77. Each one is good at something, and brings a challenge.](designs.png)
 
 | | Lab 1 | Lab 2 | Lab 3 | Lab 4 | Lab 5 |
 |---|---|---|---|---|---|

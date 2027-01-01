@@ -47,13 +47,13 @@ Look-ups by key stay fast at almost any size, without a cache, and CloudFront is
 
 The database costs almost nothing when idle and grows with use. The servers, NAT Gateway and load balancer still cost about $69 a month with no visitors.
 
-**Next step:** Replace the NAT Gateway if endpoints are cheaper for you, or explore Lambda.
+**Next step:** Replace the NAT Gateway if endpoints are cheaper for you, or remove the servers, as in lab 6.
 
 ### Sustainability: Good
 
 The database uses resources only when there is work to do. The servers are the only large part still always on.
 
-**Next step:** Scale the servers to match demand, or explore Lambda.
+**Next step:** Scale the servers to match demand, or remove them, as in lab 6.
 
 ## The main trade-off
 
@@ -64,5 +64,5 @@ The framework has no pillar for flexibility. Ratings help you think, but they do
 ## Questions
 
 1. Labs 4 and 5 score the same for reliability, for different reasons. Explain both.
-2. Which of the five designs would you choose for a new company with little money and big plans?
-3. Write your own ratings for all five labs, then compare them with a classmate's. Where do you differ most?
+2. Which of the designs so far would you choose for a new company with little money and big plans?
+3. Write your own ratings for labs 1 to 5, then compare them with a classmate's. Where do you differ most?

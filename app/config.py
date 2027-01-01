@@ -1,6 +1,6 @@
 """All settings, read from environment variables.
 
-This file is why one app can run in all five labs. The code stays the same, and each lab
+This file is why one app can run in every lab. The code stays the same, and each lab
 sets different variables. On EC2 they come from /etc/shortener/app.env, which Docker passes
 to the container when it starts.
 

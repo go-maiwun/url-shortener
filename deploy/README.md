@@ -32,7 +32,7 @@ Each script starts with a note that says what it does and how to run it. Run the
 | `copy-links.sh` | CloudShell | Lab 5a: copies the links from Postgres to DynamoDB. You can run it again, and it adds only what is missing |
 | `sample-links.py` | CloudShell | Lab 5b: fills the table with sample links, so that there is something to search |
 | `popular-links.py` | CloudShell | Lab 5b: finds the ten most popular links, and shows what that question costs |
-| `finish-course.sh` | CloudShell | Lab 5b, the very last step: deletes the app images, the state bucket and the server images from lab 1. It asks first, and there is no way back |
+| `finish-course.sh` | CloudShell | The very last step of the course: deletes the app images, the state bucket and the server images from lab 1. It asks first, and there is no way back. Never run it between two labs |
 | `measure-distance.sh` | CloudShell, in a Region far away | Lab 4a: measures how long a distant visitor waits |
 
 ## Every lab

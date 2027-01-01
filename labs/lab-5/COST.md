@@ -49,7 +49,7 @@ So a million opened links cost **between $0.06 and $0.69** in DynamoDB. For most
 
 ## What is left
 
-The servers, NAT Gateway and load balancer now make up almost the whole bill, and they charge with or without visitors. Moving the app to Lambda would remove most of that too. That is a different design, and a good topic to explore after this course.
+The servers, NAT Gateway and load balancer now make up almost the whole bill, and they charge with or without visitors. Lab 6 removes most of that too, by running the app on Lambda.
 
 ## When you pause
 

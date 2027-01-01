@@ -1,6 +1,6 @@
 # URL shortener
 
-A small Python app for learning AWS. The same code runs in all five labs in the course. Only its settings change.
+A small Python app for learning AWS. The same code runs in every lab of the course. Only its settings change.
 
 **Students:** start with the [lab reading](labs/README.md). It shows all the labs in order, and explains every AWS service and why it is used. Your instructor gives you a step-by-step guide for each lab.
 

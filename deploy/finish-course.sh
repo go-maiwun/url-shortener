@@ -1,10 +1,11 @@
 #!/bin/bash
-# Lab 5b, the very last step: deletes what you kept in AWS during the whole course.
+# The very last step of the course: deletes what you kept in AWS during the whole course.
 #
 #   ./deploy/finish-course.sh
 #
 # It deletes the app images in ECR, the bucket with Terraform's notes, and the server images from
 # lab 1 with their snapshots. THERE IS NO WAY BACK. It shows you the list first, and asks.
+# Never run it between two labs, because every lab needs these things.
 #
 # Do these two things before it, in this order:
 #   1. Destroy the lab, with "Terraform run" on GitHub.

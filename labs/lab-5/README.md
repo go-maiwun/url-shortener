@@ -7,7 +7,7 @@
 | Session | What you do | After it |
 |---|---|---|
 | **5a: One table** | Move the links to DynamoDB without losing any, then delete Postgres, the cache and the password | You know what you can leave out |
-| **5b: Live with it** | Ask a question that the table can't answer easily, get a deleted link back, and compare all five designs. Then clean up for good | You can choose a design, and say why |
+| **5b: Live with one table** | Ask a question that the table can't answer easily, try to steal the links from a server, and get a deleted link back | You know what one table costs you, and how to repair a mistake |
 
 **Go deeper:** [Security](SECURITY.md) · [Networking](NETWORKING.md) · [Cost](COST.md) · [Well-Architected](WELL-ARCHITECTED.md)
 
@@ -106,12 +106,6 @@ Compare this with lab 1, where a restored disk took away every link made since t
 | Moving to another provider | Postgres runs almost anywhere | DynamoDB exists only on AWS |
 
 Neither is always right. Start from the questions your app needs to ask.
-
-## The last cleanup
-
-After session 5b, the things that you kept during the course go too. The order matters:
-
-![First the lab, then the GitHub roles, then the images and the state bucket, and last the hosted zone, if you want.](last-cleanup.png)
 
 ## Check your understanding
 
