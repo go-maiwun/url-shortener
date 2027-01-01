@@ -2,7 +2,61 @@
 
 A small Python app for learning AWS. The same code runs in all five labs in the course. Only its settings change.
 
-**Students:** start with the [lab reading](labs/README.md). It explains every AWS service in each lab and why it is used.
+**Students:** start with the [lab reading](labs/README.md). It shows all the labs in order, and explains every AWS service and why it is used. Your instructor gives you a step-by-step guide for each lab.
+
+## Find your way around
+
+| Folder | What is in it |
+|---|---|
+| [`labs/`](labs/README.md) | **Start here.** A reading page, a diagram and notes for each lab |
+| [`terraform/`](terraform/README.md) | The AWS design as code, with one complete folder per lab |
+| [`deploy/`](deploy/README.md) | Scripts that set up servers and check your work |
+| `.github/workflows/` | The pipelines, which are [explained here](terraform/pipeline/README.md) |
+| `app/`, `static/` | The app and its web page. The same in every lab |
+| `local/`, `compose.yaml` | For running the app on your own computer |
+| `tests/` | Checks that the app works |
+
+## How you build each lab
+
+| Lab | How |
+|---|---|
+| 1, 2a to 2c | By hand in the AWS console, with help from the scripts |
+| 2d to 2f | The same lab 2, with [Terraform](terraform/README.md) on your own computer |
+| 2g and later | With Terraform, run by GitHub Actions |
+| 2h and later | New versions of the app are also tested, built and released through GitHub |
+
+## The course repository, and yours
+
+This repository is **public**, and it is never connected to an AWS account. From lab 2g, you work in a **private copy** of your own:
+
+1. Choose **Use this template**, then **Create a new repository**, and make it **Private**.
+2. Connect it to your account, as [explained here](terraform/pipeline/README.md).
+
+### Get new course files into your copy
+
+**Only once,** tell your copy where the course repository is:
+
+```bash
+git remote add course GITHUB-ADDRESS-OF-THIS-REPOSITORY
+```
+
+**Every time,** bring in the new files on a new branch:
+
+```bash
+git switch main && git pull --prune && git switch -c course-update-1 \
+  && git fetch course \
+  && git archive course/main | tar x --exclude=terraform/app-version.txt
+git status
+```
+
+`git status` must begin with the name of your new branch, not with `main`. If Git says:
+
+- **the branch already exists:** choose another name, such as `course-update-2`.
+- **'course' does not appear to be a git repository:** do the "only once" step. You are already on the new branch, so then run only the lines from `git fetch` on.
+
+Read what changed, then add it, commit it and open a pull request. The command leaves out `app-version.txt`, so you keep running your own version of the app. **It replaces course files that you edited,** but not files that only you have. So settings that you changed in `variables.tf`, such as `sign_in`, go back to the course's value. Look for them in `git diff`.
+
+## What the app does
 
 - **Create a link:** `POST /api/links` (needs the class key or a sign-in)
 - **Open a link:** `GET /{code}` (public, replies with a 302 redirect)
@@ -50,46 +104,6 @@ export CLASS_KEY=choose-a-key DB_PASSWORD=your-password
 
 The app creates its Postgres table when it starts.
 
-## Find your way around
-
-| Folder | What is in it |
-|---|---|
-| [`labs/`](labs/README.md) | **Start here.** A reading page, a diagram and notes for each lab |
-| [`terraform/`](terraform/README.md) | The AWS design as code, with one complete folder per lab |
-| [`deploy/`](deploy/README.md) | Scripts that set up servers and check your work |
-| `.github/workflows/` | The pipelines, which are [explained here](terraform/pipeline/README.md) |
-| `app/`, `static/` | The app and its web page. The same in every lab |
-| `local/`, `compose.yaml` | For running the app on your own computer |
-| `tests/` | Checks that the app works |
-
-## How you build each lab
-
-| Lab | How |
-|---|---|
-| 1, 2a to 2c | By hand in the AWS console, with help from the scripts |
-| 2d to 2f | The same lab 2, with [Terraform](terraform/README.md) on your own computer |
-| 2g and later | With Terraform, run by GitHub Actions |
-| 2h and later | New versions of the app are also tested, built and released through GitHub |
-
-## The course repository, and yours
-
-This repository is **public**, and it is never connected to an AWS account. From lab 2g, you work in a **private copy** of your own:
-
-1. Choose **Use this template**, then **Create a new repository**, and make it **Private**.
-2. Connect it to your account, as [explained here](terraform/pipeline/README.md).
-
-To bring new course files into your copy later, run this in your copy. The first line is needed only once:
-
-```bash
-git remote add course GITHUB-ADDRESS-OF-THIS-REPOSITORY
-git switch main && git pull --prune && git switch -c course-update-1 \
-  && git fetch course \
-  && git archive course/main | tar x --exclude=terraform/app-version.txt
-git status
-```
-
-**The first line must name your new branch, not `main`.** If Git says that the branch already exists, choose another name, such as `course-update-2`. Read what changed, then add it, commit it and open a pull request. The command leaves out `app-version.txt`, so you keep running your own version of the app. **It replaces course files that you edited,** but not files that only you have.
-
 ## Read the code
 
 Start with `app/main.py`. It lists every address the app answers and what happens when someone opens a link. `app/__init__.py` says what each of the other files does. Notes in the code explain why things are done the way they are.
@@ -101,12 +115,12 @@ You rarely set these yourself. In lab 1, `lab1-setup.sh` fills them in. In labs 
 | Setting | Lab 1 | Lab 2 | Lab 3 | Lab 4 | Lab 5 |
 |---|---|---|---|---|---|
 | `BASE_URL` | your https address | same | same | same | same |
-| `AUTH_MODE` | `key` | `key` | `key` | `alb` | `alb` |
-| `CLASS_KEY` | class key | class key | class key | | |
+| `AUTH_MODE` | `key` | `key` | `key` | 4a: `key`, then `alb` | `alb` |
+| `CLASS_KEY` | class key | class key | class key | 4a only | |
 | `STORAGE` | `postgres` | `postgres` | `postgres` | `postgres` | `dynamodb` |
-| `DB_HOST` | `postgres` (the container) | RDS endpoint | RDS endpoint | Aurora writer endpoint | |
+| `DB_HOST` | `postgres` (the container) | RDS endpoint | RDS endpoint | RDS endpoint, and Aurora's from 4c | |
 | `DB_PASSWORD` | created by the script | | | | |
-| `DB_SECRET_ID` | | secret name or ARN | same | Aurora's secret | |
+| `DB_SECRET_ID` | | secret name or ARN | same | same, and Aurora's from 4c | |
 | `CACHE_URL` | | | `rediss://endpoint:6379` | same | |
 | `TABLE_NAME` | | | | | `links` |
 
@@ -120,11 +134,13 @@ You rarely set these yourself. In lab 1, `lab1-setup.sh` fills them in. In labs 
 
 ### Labs 4 and 5
 
-- **Terraform does all of this for you.** Lab 4a still uses the class key. In lab 4b, you change the setting `sign_in` to `cognito`. The points below explain what happens then.
-- The web page comes from S3, where the files in `static/` are stored under `app/`. Terraform uploads them. In `config.json`, set `auth` to `cognito`, and fill in `cognitoDomain` (starting with `https://`) and `clientId`.
-- Create the Cognito app client without a secret. Allow the authorization code flow and the `openid` scope. Set the callback and sign-out addresses to `https://your-address/app/index.html`.
-- **With `AUTH_MODE=alb`, the app trusts the load balancer.** Only use it when the load balancer checks the token on `/api/*` and nothing else can reach the servers.
-- If the load balancer can't check tokens, set `token_check` to `app` in Terraform, which means `AUTH_MODE=cognito`. The app then checks them itself, using `COGNITO_ISSUER` (`https://cognito-idp.REGION.amazonaws.com/POOL_ID`) and `COGNITO_CLIENT_ID`.
+**You don't do any of this yourself.** Terraform does it, when you change the setting `sign_in` to `cognito` in lab 4b. This is what it does:
+
+- It stores the web page in S3, with a file `config.json` that tells the page how people sign in, and where.
+- It makes a Cognito client for the page, without a secret. After a sign-in, Cognito sends people back to `https://your-address/app/index.html`, and nowhere else.
+- It sets `AUTH_MODE=alb`. **Then the app trusts the load balancer.** That is safe only because the load balancer checks the token on `/api/*`, and nothing else can reach the servers.
+
+If the load balancer can't check tokens, set `token_check` to `app` in Terraform. That means `AUTH_MODE=cognito`: the app then checks them itself, using `COGNITO_ISSUER` (`https://cognito-idp.REGION.amazonaws.com/POOL_ID`) and `COGNITO_CLIENT_ID`.
 
 ## Design choices worth discussing
 

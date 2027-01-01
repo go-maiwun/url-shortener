@@ -2,7 +2,7 @@
 
 ![Architecture for lab 4](architecture.png)
 
-> **How you build it:** with the pipeline from lab 2g and the folder `terraform/lab-4`, in three sessions.
+> **How you build it:** with Terraform, through pull requests, as in labs 2g and 2h, in three sessions. The code is in [`terraform/lab-4`](../../terraform/README.md).
 
 | Session | What changes | After it |
 |---|---|---|
@@ -10,13 +10,13 @@
 | **4b: A sign-in for everyone** | Cognito replaces the class key | You know who creates links |
 | **4c: A stronger database** | Aurora replaces RDS, and the links move with it | A reader can take over quickly |
 
-The picture above shows the end of 4c. These show the end of [4a](after-lab-4a.png) and [4b](after-lab-4b.png).
+The picture above shows the end of 4c. In yours, the writer may be in zone b, because the first one ready gets the job. These pictures show the end of [4a](after-lab-4a.png) and [4b](after-lab-4b.png).
 
 **Go deeper:** [Security](SECURITY.md) · [Networking](NETWORKING.md) · [Cost](COST.md) · [Well-Architected](WELL-ARCHITECTED.md)
 
-**The problems from lab 3:** users far away wait longer, app servers waste time sending files that never change, and everyone shares one class key.
+**The problems from lab 3:** users far away wait longer, app servers waste time sending files that never change, everyone shares one class key, and all links are in one database on one computer.
 
-**The fix:** receive visitors at AWS locations around the world, filter bad traffic there, and give each person their own sign-in.
+**The fix:** receive visitors at AWS locations around the world, filter bad traffic there, give each person their own sign-in, and use a database that can repair itself.
 
 ## Two kinds of request
 
@@ -77,7 +77,7 @@ The numbers are an example, for one round trip of 200 ms. You measure your own i
 
 ### Amazon Aurora: the stronger database
 
-- **What it is:** a database built by AWS that works like Postgres, so the app needs no changes.
+- **What it is:** a database built by AWS that works like Postgres, so the app talks to it in the same way.
 - **Why we use it:** its storage keeps copies of the data across three Availability Zones and grows by itself. A **reader** in another zone shares that storage and can quickly take over from the **writer**.
 - **Remember:** unlike the RDS standby in lab 2, a reader can also answer queries. Our app uses only the writer, so here the reader is for failover.
 

@@ -24,6 +24,8 @@ We rate each design as if it were **a small public service**. A different need w
 
 ## All five labs side by side
 
+These ratings are for the finished design of each lab. What each one costs is in the [lab reading](README.md#compare-the-five-designs).
+
 | Pillar | Lab 1 | Lab 2 | Lab 3 | Lab 4 | Lab 5 |
 |---|---|---|---|---|---|
 | Operational excellence | Fair | Good | Good | Good | Good |
@@ -33,16 +35,7 @@ We rate each design as if it were **a small public service**. A different need w
 | Cost optimization | Good | Fair | Fair | Weak | Good |
 | Sustainability | Fair | Fair | Fair | Fair | Good |
 
-## Cost side by side
-
-| | Lab 1 | Lab 2 | Lab 3 | Lab 4 | Lab 5 |
-|---|---|---|---|---|---|
-| **Per month, left on** | about $13 | about $109 | about $119 | about $175 | about $77 |
-| **Per 3-hour class** | about $0.05 | about $0.42 | about $0.46 | about $0.71 | about $0.31 |
-
-See the [price list](PRICES.md) for the assumptions.
-
-## What the tables show
+## What the table shows
 
 - **No design wins everywhere.** Lab 4 is strong on performance and weak on cost. Lab 1 is the reverse.
 - **More services do not always mean higher ratings.** Lab 5 has fewer parts than lab 4 and rates as well or better in every pillar.

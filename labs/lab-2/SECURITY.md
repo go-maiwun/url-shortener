@@ -68,6 +68,7 @@ GitHub has **no stored password or access key**. It shows a signed identity each
 | The class key is in the launch template's user data, which is **not secret** | Store it in Secrets Manager too |
 | Plain HTTP between load balancer and servers | Use HTTPS there if your rules require it |
 | The database certificate is not verified | Give the app the RDS certificate bundle and require verification |
+| The database gets new versions only when somebody changes the code. We do this so that the move to Aurora works in lab 4c | Let AWS install small updates by itself, because they repair security problems |
 | Images are not checked for known weaknesses | Turn on ECR image scanning |
 | A stored version could be replaced by another image with the same name | Turn on **tag immutability** in ECR |
 | No request limits, and still one shared key | Lab 4 |

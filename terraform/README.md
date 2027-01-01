@@ -10,7 +10,7 @@ From lab 2d on, you describe AWS in files, and Terraform builds it.
 |---|---|---|
 | `lab-2/` | The complete lab 2 system | After every class |
 | `lab-3/` | Lab 2, plus a cache. The new parts are in `cache.tf` | After every class |
-| `lab-4/` | Lab 3, behind CloudFront and WAF. The new parts are in `edge.tf`, `page.tf`, `signin.tf` and `aurora.tf` | After every class |
+| `lab-4/` | Lab 3, behind CloudFront and WAF, with Cognito and Aurora. The new parts are in `edge.tf`, `page.tf`, `signin.tf` and `aurora.tf` | After every class |
 | `pipeline/` | Lets your GitHub repository sign in to AWS ([read more](pipeline/README.md)) | Never, until the course is over |
 | `app-version.txt` | One line: which version of the app the servers run ([how to release](pipeline/README.md)) | |
 | `mine/` | Your own work from labs 2d to 2f. You create it, and it is not in the course repository | After every class |
@@ -45,6 +45,22 @@ In lab 2e, you add these files in stages:
 
 ![Building the system in stages: the network with 33 resources, then a way out, data and roles, the front door, the servers and the alarms, 60 in total.](stages.png)
 
+### Settings that you change in the labs
+
+They are in `variables.tf`, and you change their `default` in a pull request.
+
+| Setting | Lab | What it does |
+|---|---|---|
+| `database_standby` | 2e, optional | `true` adds a standby database. It doubles the price |
+| `cache_ttl` | 3b | How many seconds a link stays in the cache |
+| `visits_per_minute` | 4a | How many visits WAF allows from one address |
+| `sign_in` | 4b | `key` is the shared class key. `cognito` gives each person a sign-in |
+| `token_minutes` | 4b | How long one sign-in works |
+| `token_check` | 4b | Who checks the tokens: `load-balancer`, or `app` if that fails |
+| `database` | 4c | The steps of the move to Aurora: `rds`, `copy`, `switch`, `aurora`. **Set it back to `rds` before you build from nothing** |
+
+In labs 2d to 2f, you put your own values in `terraform.tfvars` instead.
+
 ## What you need first
 
 - Terraform 1.17 or newer, and the AWS CLI 2.32 or newer
@@ -54,6 +70,8 @@ In lab 2e, you add these files in stages:
 Terraform only looks up the zone and the repository. It never deletes them.
 
 ## Use it by hand (labs 2d to 2f)
+
+In the guides, you do this in your own folder, `terraform/mine`. These are the same commands for the finished folder:
 
 ```bash
 aws login                                       # sign in, with us-east-1 as the Region

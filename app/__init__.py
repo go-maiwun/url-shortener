@@ -12,7 +12,8 @@ Read the files in this order:
     auth.py      decides who may create links
     instance.py  finds out which EC2 server the app is running on
 
-You don't need to change any of these files in the labs. Only the settings change.
+The labs change only the settings. The one exception is lab 2h, where you change a line in main.py on
+purpose, and the tests stop you.
 
 About "async" and "await": much of the app's time is spent waiting for a database or a cache.
 "await" means "while I wait for this, serve somebody else". That is how one small server

@@ -21,7 +21,7 @@
 
 Leaving it on costs **about $109 a month**. Running it only for a 3-hour class costs **about $0.42** in hourly charges.
 
-Terraform and its state bucket add almost nothing. GitHub Actions is free at this size: a private repository on a free plan includes 2,000 minutes a month, and one build of the lab takes about 15.
+Terraform and its state bucket add almost nothing. GitHub Actions is free at this size: a private repository on a free plan includes 2,000 minutes a month, and building the lab takes about 12.
 
 Each version of the app stays in ECR until you delete it. Ten versions cost only a few cents a month.
 

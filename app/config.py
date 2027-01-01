@@ -30,7 +30,7 @@ DB_USER = _env("DB_USER", "shortener")
 DB_PASSWORD = _env("DB_PASSWORD")                  # lab 1 only
 DB_SECRET_ID = _env("DB_SECRET_ID")                # Secrets Manager, labs 2 to 4
 # How many database connections each copy of the app may keep open. With 2 copies on each
-# of 3 servers, 5 means up to 30 connections in total. Small databases allow about 80.
+# of 2 servers, 5 means up to 20 connections in total. Small databases allow about 80.
 DB_POOL_SIZE = int(_env("DB_POOL_SIZE", "5"))      # per worker process
 TABLE_NAME = _env("TABLE_NAME", "links")           # DynamoDB, lab 5
 

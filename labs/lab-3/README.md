@@ -4,6 +4,11 @@
 
 > **How you build it:** with Terraform, through pull requests, as in labs 2g and 2h. The code is in [`terraform/lab-3`](../../terraform/README.md).
 
+| Session | What you do | After it |
+|---|---|---|
+| **3a: Add a cache** | Measure the database, add the cache, and measure again | You know what the cache is worth |
+| **3b: Live with a cache** | Repair a wrong answer, shorten the cache's memory, and lose the cache | You know what it costs you |
+
 **Go deeper:** [Security](SECURITY.md) · [Networking](NETWORKING.md) · [Cost](COST.md) · [Well-Architected](WELL-ARCHITECTED.md)
 
 **The problem from lab 2:** a URL shortener reads far more than it writes, and a few links get most of the visits. The database answers the same question again and again.

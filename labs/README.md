@@ -2,7 +2,7 @@
 
 Read the page for each lab before you build it. Each one explains every service in the diagram and why it is there.
 
-The app never changes. Each lab changes what runs around it, to fix a problem you saw in an earlier design.
+The app stays almost the same from the first lab to the last. Each lab changes what runs **around** it, to fix a problem you saw in an earlier design.
 
 **How you build also changes.** Lab 1 and the first half of lab 2 are by hand. Then you build lab 2 again with [Terraform](../terraform/README.md), and a [pipeline](../terraform/pipeline/README.md) runs it from there on.
 
@@ -81,15 +81,6 @@ Each lab also has four shorter pages. Each ends with questions or exercises.
 | **Per month, left on** | about $13 | about $109 | about $119 | about $175 | about $77 |
 | **Per 3-hour class** | about $0.05 | about $0.42 | about $0.46 | about $0.71 | about $0.31 |
 
-Labs 2 and 3 include the standby database here. It is optional, and off at first in Terraform. Without it, lab 2 costs about 13 cents an hour and lab 3 about 14.
+Labs 2 and 3 include the standby database here. It is optional, and off at first in Terraform. Without it, lab 2 costs about 13 cents an hour and lab 3 about 14. Labs 4a and 4b cost about 14 cents an hour too, because Aurora comes only in lab 4c.
 
-| Pillar | Lab 1 | Lab 2 | Lab 3 | Lab 4 | Lab 5 |
-|---|---|---|---|---|---|
-| Operational excellence | Fair | Good | Good | Good | Good |
-| Security | Fair | Fair | Fair | Good | Good |
-| Reliability | Weak | Good | Good | Good | Good |
-| Performance efficiency | Weak | Fair | Good | Strong | Strong |
-| Cost optimization | Good | Fair | Fair | Weak | Good |
-| Sustainability | Fair | Fair | Fair | Fair | Good |
-
-See [how the ratings work](WELL-ARCHITECTED.md) and the [price list](PRICES.md).
+**How good is each design?** See [all the ratings side by side](WELL-ARCHITECTED.md). The prices behind this table are in the [price list](PRICES.md).

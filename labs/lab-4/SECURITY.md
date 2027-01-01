@@ -65,7 +65,7 @@ The app writes a line in its log for each new link, such as `created code=aB3xK9
 | Any signed-in person can see click counts for any link | The log knows who created it. Save that with the link, and check it |
 | People sign in with a password only | Ask for a second factor (MFA), or use passkeys |
 | The web page keeps the token in browser storage, where a script injected into the page could read it | Add a content security policy, or keep tokens on the server side |
-| The database version stays the same until somebody changes it in the code. We do this so that the move to Aurora works | Let AWS install small updates by itself, because they repair security problems |
+| The gaps from labs 2 and 3 that nobody has closed yet, such as no password on the cache | See [lab 2](../lab-2/SECURITY.md) and [lab 3](../lab-3/SECURITY.md) |
 | Short links can point to harmful sites | Check addresses against a list of known bad sites |
 | WAF can refuse real visitors, such as a big office that shares one address | Watch new rules in **count** mode first, and check what they would have blocked |
 | CloudFront, WAF and load balancer logs are not kept by default | Turn them on, and look at them |
