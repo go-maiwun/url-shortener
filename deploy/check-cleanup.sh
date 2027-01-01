@@ -3,15 +3,17 @@
 # It only looks and never changes anything. The hosted zone, the ECR repository and the state bucket
 # are kept on purpose, so it does not mention them.
 #
-#   ./deploy/check-cleanup.sh
+#   ./deploy/check-cleanup.sh          after every class
+#   ./deploy/check-cleanup.sh --all    after the last class: also lists what you kept during the course
 set -uo pipefail
 export AWS_PAGER=""
 aws sts get-caller-identity >/dev/null || { echo "Can't reach AWS. Sign in first, with: aws login"; exit 1; }
 
+REGION=us-east-1
 # shellcheck disable=SC2086  # no quotes around the last $out, so that a long answer stays on one line
 look() {
   local name=$1 out; shift
-  if ! out=$(aws "$@" --region us-east-1 --output text 2>&1); then echo "ERROR  $name: could not check. $out"
+  if ! out=$(aws "$@" --region "$REGION" --output text 2>&1); then echo "ERROR  $name: could not check. $out"
   elif [ -n "$out" ] && [ "$out" != None ]; then echo "LEFT   $name:" $out
   else echo "gone   $name"; fi
 }
@@ -48,3 +50,18 @@ look "SNS topics" sns list-topics --query "Topics[?contains(TopicArn,':shortener
 look "Log groups" logs describe-log-groups --log-group-name-prefix shortener --query "logGroups[].logGroupName"
 look "IAM roles" iam list-roles --query "Roles[?starts_with(RoleName,'shortener')].RoleName"
 look "VPC" ec2 describe-vpcs --filters "Name=tag:Name,Values=shortener-vpc" --query "Vpcs[].VpcId"
+
+# What you kept on purpose during the course. At the end of lab 5b, deploy/finish-course.sh deletes most of it.
+if [ "${1:-}" = --all ]; then
+  echo
+  echo "Kept during the course:"
+  look "App images (ECR)" ecr describe-repositories --query "repositories[?repositoryName=='url-shortener'].repositoryName"
+  look "State bucket" s3api list-buckets --query "Buckets[?starts_with(Name,'shortener-tfstate')].Name"
+  look "GitHub as a trusted identity provider" iam list-open-id-connect-providers --query "OpenIDConnectProviderList[?contains(Arn,'token.actions.githubusercontent.com')].Arn"
+  look "Machine images (lab 1)" ec2 describe-images --owners self --query "Images[?starts_with(Name,'shortener')].Name"
+  look "Disk snapshots (lab 1)" ec2 describe-snapshots --owner-ids self --query "Snapshots[].SnapshotId"
+  look "Backup policies (lab 1)" dlm get-lifecycle-policies --query "Policies[].Description"
+  look "Dashboard (lab 1)" cloudwatch list-dashboards --dashboard-name-prefix shortener --query "DashboardEntries[].DashboardName"
+  look "Hosted zones" route53 list-hosted-zones --query "HostedZones[].Name"
+  REGION=us-west-2 look "Machine images in Oregon (lab 1)" ec2 describe-images --owners self --query "Images[?starts_with(Name,'shortener')].Name"
+fi

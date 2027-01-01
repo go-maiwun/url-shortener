@@ -10,8 +10,6 @@ The app stays almost the same from the first lab to the last. Each lab changes w
 
 Your instructor gives you a step-by-step guide for each lab. The pages here explain **why**. The guides tell you **how**.
 
-**Session 5b is not ready yet.** It comes next, and it is the last one.
-
 | Lab | Problem it solves | New services |
 |---|---|---|
 | [1. One server](lab-1/README.md) | Get a working site online, look after it, and recover it | EC2, EBS, VPC, Route 53, IAM, Systems Manager, CloudWatch, SNS, Data Lifecycle Manager |
@@ -44,6 +42,7 @@ Each session ends at a safe place to stop.
 | 4b: A sign-in for everyone | Replace the class key with Cognito, try false tokens, and disable an account | Pull requests |
 | 4c: A stronger database | Move the links to Aurora in small steps, then make the writer fail | Pull requests |
 | 5a: One table | Move the links to DynamoDB without losing any, and delete what you no longer need | Pull requests |
+| 5b: Live with it | Ask the table a hard question, get a deleted link back, choose between all five designs, and clean up for good | Pipeline |
 
 ## Every solution brings a new challenge
 
@@ -76,6 +75,8 @@ Each lab also has four shorter pages. Each ends with questions or exercises.
 - **Cost** and **Well-Architected** are for everyone.
 
 ## Compare the five designs
+
+![Five designs for the same app. Lab 1 costs $13 a month, lab 2 $109, lab 3 $119, lab 4 $175 and lab 5 $77. Each one is good at something, and brings a challenge.](five-designs.png)
 
 | | Lab 1 | Lab 2 | Lab 3 | Lab 4 | Lab 5 |
 |---|---|---|---|---|---|

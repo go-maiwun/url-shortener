@@ -7,7 +7,7 @@
 | Session | What you do | After it |
 |---|---|---|
 | **5a: One table** | Move the links to DynamoDB without losing any, then delete Postgres, the cache and the password | You know what you can leave out |
-| **5b: Live with it** | Ask a question that the table can't answer easily, repair a mistake, and compare all five designs. *Coming next* | You can choose a design, and say why |
+| **5b: Live with it** | Ask a question that the table can't answer easily, get a deleted link back, and compare all five designs. Then clean up for good | You can choose a design, and say why |
 
 **Go deeper:** [Security](SECURITY.md) · [Networking](NETWORKING.md) · [Cost](COST.md) · [Well-Architected](WELL-ARCHITECTED.md)
 
@@ -47,12 +47,28 @@ A snapshot of Postgres can't become a DynamoDB table, because the two store data
 
 ![Four steps. Build the table and copy. Switch the app, and the links made since the first copy are missing. Copy again, and no link is lost. Then remove Postgres, the cache and the password.](move-to-dynamodb.png)
 
+## The question that has no key
+
+"Which ten links are the most popular?" does not start with a code. So a script must read **every** link to answer it, and you pay for each one. There are three ways to live with that:
+
+![Read everything, which is right once a month. Add a second index, which is right when you ask all day. Keep a ready list, which is right for a public page. Each has its own price.](three-ways.png)
+
+In session 5b, you try the first one with `deploy/popular-links.py`, and see what it costs.
+
+## Getting a deleted link back
+
+**Point-in-time recovery** can go back to any second of the last 35 days. But it never changes your table. It always builds a **new** one, which takes 20 minutes or more, even for a small table. You take out only the link that you need, and delete the copy.
+
+![Choose the second just before the mistake. DynamoDB builds a new table. Copy the one link back. Delete the new table.](restore-one-link.png)
+
+Compare this with lab 1, where a restored disk took away every link made since the snapshot.
+
 ## What disappeared, and why
 
 | Removed | Why it is not needed |
 |---|---|
 | Aurora | DynamoDB stores the links |
-| ElastiCache | DynamoDB is fast enough here without a cache |
+| ElastiCache | DynamoDB is fast enough here without a cache. In our test, half of the visits took less than 12 ms. With Postgres and a cache, it was 10 ms |
 | Secrets Manager | There is no database password. The servers use their IAM role |
 | Private subnets for the database | DynamoDB runs outside your VPC |
 
@@ -90,6 +106,12 @@ A snapshot of Postgres can't become a DynamoDB table, because the two store data
 | Moving to another provider | Postgres runs almost anywhere | DynamoDB exists only on AWS |
 
 Neither is always right. Start from the questions your app needs to ask.
+
+## The last cleanup
+
+After session 5b, the things that you kept during the course go too. The order matters:
+
+![First the lab, then the GitHub roles, then the images and the state bucket, and last the hosted zone, if you want.](last-cleanup.png)
 
 ## Check your understanding
 

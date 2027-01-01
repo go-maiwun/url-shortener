@@ -30,6 +30,9 @@ Each script starts with a note that says what it does and how to run it. Run the
 | `check-database-version.sh` | CloudShell | Before lab 4c: checks that RDS and Aurora both offer the database version in our code |
 | `watch-failover.py` | CloudShell | Lab 4c: opens links once a second while the database fails over, and measures how long they fail or wait |
 | `copy-links.sh` | CloudShell | Lab 5a: copies the links from Postgres to DynamoDB. You can run it again, and it adds only what is missing |
+| `sample-links.py` | CloudShell | Lab 5b: fills the table with sample links, so that there is something to search |
+| `popular-links.py` | CloudShell | Lab 5b: finds the ten most popular links, and shows what that question costs |
+| `finish-course.sh` | CloudShell | Lab 5b, the very last step: deletes the app images, the state bucket and the server images from lab 1. It asks first, and there is no way back |
 | `measure-distance.sh` | CloudShell, in a Region far away | Lab 4a: measures how long a distant visitor waits |
 
 ## Every lab
@@ -37,6 +40,6 @@ Each script starts with a note that says what it does and how to run it. Run the
 | Script | Where it runs | What it does |
 |---|---|---|
 | `check.sh` | Lab 1: the server. Later: CloudShell | Checks DNS, the app, the server and the certificate, and suggests fixes |
-| `check-cleanup.sh` | CloudShell or your computer | From lab 2: lists anything that is left after you delete everything |
+| `check-cleanup.sh` | CloudShell or your computer | From lab 2: lists anything that is left after you delete everything. With `--all`, after the last class, it also lists what you kept during the course |
 
 The `check` scripts only look, and never change anything. The one exception is `check-cloudfront.sh`: it makes one CloudFront distribution that is switched off, and deletes it again.
