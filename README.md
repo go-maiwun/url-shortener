@@ -2,37 +2,39 @@
 
 A small Python app for learning AWS. It makes short links, such as `https://maria.example.com/aB3xK9p`, and sends visitors on to the long address.
 
-You run this **same app in six different ways**, from one server to no servers at all. Each design solves a problem of the one before, and brings a new one. The course is about AWS, not about writing code.
+You run this **same app in six different ways**, from one server to no servers at all. Each design solves a problem of the one before, and brings a new one.
 
 ![Six designs for the same app. Lab 1 costs $13 a month, lab 2 $109, lab 3 $119, lab 4 $175, lab 5 $77 and lab 6 $8. Each one is good at something, and brings a challenge.](labs/designs.png)
+
+## This is a cloud engineering course
+
+It is not about programming, and not about passing an exam. **The app is only the passenger.** Your work is everything around it: network, servers, database, permissions, alarms, cost, and failure.
+
+**Before you start:** know your way around the AWS console, and be able to run a command in a terminal.
+
+**Tools:** you will use Docker, Git, Terraform and GitHub Actions, as cloud engineers do every day. They are not the focus here, so you learn just enough of each. Explore them in depth on your own.
 
 ## Why I built this course
 
 I teach cloud engineering, and these are the labs I use in my own class.
 
-Many people can launch a server in AWS. Far fewer know what to do when it stops at night, when a password leaks, or when somebody deletes the wrong thing. **That second part is the job,** so that is what I teach.
+Many people can launch a server. Far fewer know what to do when it stops at night, or when a password leaks. **That second part is the job.** So here you build a system, break it, repair it, pay for it, and take it down again.
 
-In these labs, getting it to work is only the beginning. You break it, find out why, repair it, measure it, pay for it, and take it down again.
-
-You also learn to choose. The biggest design here is not the best one, and you will delete most of it. **Every solution brings a new challenge,** and an engineer knows which one is easier to live with.
-
-I built and ran every lab on a real AWS account before giving it to my students. This is the course I wish somebody had given me.
+I ran every lab on a real AWS account before giving it to my students. This is the course I wish somebody had given me.
 
 ## What you will be able to do
 
-**You arrive able to launch a server. You leave able to be responsible for a system.**
+**You arrive able to launch a server. You leave able to be responsible for a system.** You can:
 
-By the end, you can:
-
-- **Build** the same system by hand, with Terraform, and through a pipeline, and say when each one makes sense.
-- **Notice** that something is wrong, even when every alarm is green.
+- **Build** it by hand, with Terraform, and through a pipeline.
+- **Notice** a problem, even when every alarm is green.
 - **Recover** from a dead server, a deleted link, a leaked key and a lost Region.
-- **Change** a running system safely: read the plan first, release in small steps, and go back when it fails.
-- **Protect** it: give each part only the permissions it needs, and check that the locks really hold.
-- **Measure** before you decide, and explain what a design costs and why.
-- **Choose** between six designs for a real company, and defend your choice.
+- **Change** it safely, and go back when a change fails.
+- **Protect** it, and check that the locks really hold.
+- **Measure** it, and explain what it costs and why.
+- **Choose** between six designs, and defend your choice.
 
-This course does not prepare you for a certification, and you will not know every AWS service. You will know how to ask the question that matters for any of them: **what new problem does this give me, and is it easier to live with than the old one?**
+And for any new service, you will know what to ask: **what new problem does this give me, and is it easier to live with than the old one?**
 
 ## Start here
 
